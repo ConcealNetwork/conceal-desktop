@@ -30,6 +30,13 @@ namespace logging {
 
 namespace WalletGui {
 
+enum class InitFailureKind {
+  None = 0,
+  Blockchain,
+  P2pBind,
+  Other
+};
+
 class Node {
 public:
   virtual ~Node() = default;
@@ -44,6 +51,9 @@ public:
   virtual uint64_t getPeerCount() const = 0;
 
   virtual std::unique_ptr<cn::IWallet> createWallet() = 0;
+  virtual InitFailureKind getInitFailureKind() const {
+    return InitFailureKind::None;
+  }
 };
 
 class INodeCallback {

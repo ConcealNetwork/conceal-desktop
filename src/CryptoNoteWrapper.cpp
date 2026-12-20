@@ -195,17 +195,26 @@ public:
   ~InprocessNode() override = default;
 
   void init(const std::function<void(std::error_code)>& callback) override {
+    m_init_failure_kind = InitFailureKind::None;
     try {
       if (!m_core.init(m_coreConfig, cn::MinerConfig(), true)) {
+        m_init_failure_kind = InitFailureKind::Blockchain;
         callback(make_error_code(cn::error::NOT_INITIALIZED));
         return;
       }
 
       if (!m_nodeServer.init(m_netNodeConfig)) {
+        m_init_failure_kind = InitFailureKind::Other;
         callback(make_error_code(cn::error::NOT_INITIALIZED));
         return;
       }
-    } catch (std::runtime_error&) {
+    } catch (const std::runtime_error& e) {
+      const std::string message = e.what();
+      if (message.find("bind failed") != std::string::npos) {
+        m_init_failure_kind = InitFailureKind::P2pBind;
+      } else {
+        m_init_failure_kind = InitFailureKind::Other;
+      }
       callback(make_error_code(cn::error::NOT_INITIALIZED));
       return;
     }
@@ -254,6 +263,10 @@ public:
         new cn::WalletGreen(m_dispatcher, m_currency, m_node, m_loggerManager));
   }
 
+  InitFailureKind getInitFailureKind() const override {
+    return m_init_failure_kind;
+  }
+
 private:
   INodeCallback& m_callback;
   const cn::Currency& m_currency;
@@ -266,6 +279,7 @@ private:
   cn::NodeServer m_nodeServer;
   cn::InProcessNode m_node;
   std::future<bool> m_nodeServerFuture;
+  InitFailureKind m_init_failure_kind = InitFailureKind::None;
 
   void peerCountUpdated(size_t count) override {
     m_callback.peerCountUpdated(*this, count);
