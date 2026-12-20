@@ -198,6 +198,10 @@ set(CRYPTONOTE_SOURCES
   cryptonote/src/Rpc/HttpClient.cpp
   cryptonote/src/Rpc/JsonRpc.cpp
   cryptonote/src/P2p/NetNode.cpp
+  cryptonote/src/P2p/AiDiscoveryService.cpp
+  cryptonote/src/P2p/AiProviderRegistry.cpp
+  cryptonote/src/P2p/AiProviderTypes.cpp
+  cryptonote/src/P2p/AiProviderValidation.cpp
   cryptonote/src/P2p/LevinProtocol.cpp
   cryptonote/src/P2p/NetNodeConfig.cpp
   cryptonote/src/P2p/PeerListManager.cpp
