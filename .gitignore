@@ -72,3 +72,12 @@ CMakeLists.txt
 *.autosave
 qt_path.ini
 cmake-build*
+
+# repo-kit py-indexer
+.repo-kit
+security/
+
+# AI
+.cursor/
+docs/
+
