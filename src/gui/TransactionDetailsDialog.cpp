@@ -15,6 +15,35 @@
 
 namespace WalletGui {
 
+namespace {
+
+bool isTxHash(const QString& hash)
+{
+  if (hash.size() != 64) {
+    return false;
+  }
+  for (const QChar c : hash) {
+    const QChar lower = c.toLower();
+    if (!c.isDigit() && (lower < QLatin1Char('a') || lower > QLatin1Char('f'))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+QString explorerHashHtml(const QString& hash)
+{
+  const QString escaped = hash.toHtmlEscaped();
+  if (!isTxHash(hash)) {
+    return escaped;
+  }
+  return QString("<a href=\"https://explorer.conceal.network/index.html?hash=%1#blockchain_transaction\" "
+                 "style=\"color:#6cb6ff;\">%2</a>")
+      .arg(hash, escaped);
+}
+
+}
+
 TransactionDetailsDialog::TransactionDetailsDialog(const QModelIndex& _index, QWidget* _parent) : QDialog(_parent),
   m_ui(new Ui::TransactionDetailsDialog), m_detailsTemplate(
     "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
@@ -31,6 +60,7 @@ TransactionDetailsDialog::TransactionDetailsDialog(const QModelIndex& _index, QW
     "<span><br>%12<br>\n"
     "</body></html>") {
   m_ui->setupUi(this);
+  m_ui->m_detailsBrowser->setOpenExternalLinks(true);
 
   QModelIndex transactionIndex = TransactionsModel::instance().index(_index.data(TransactionsModel::ROLE_ROW).toInt(),
     _index.data(TransactionsModel::ROLE_ROW).toInt());
@@ -97,7 +127,7 @@ TransactionDetailsDialog::TransactionDetailsDialog(const QModelIndex& _index, QW
     arg(amountText).
     arg(feeText).
     arg(transactionIndex.sibling(transactionIndex.row(), TransactionsModel::COLUMN_PAYMENT_ID).data().toString()).
-    arg(transactionIndex.sibling(transactionIndex.row(), TransactionsModel::COLUMN_HASH).data().toString()).
+    arg(explorerHashHtml(transactionIndex.sibling(transactionIndex.row(), TransactionsModel::COLUMN_HASH).data().toString())).
     arg(transactionIndex.sibling(transactionIndex.row(), TransactionsModel::COLUMN_SECRETKEY).data().toString()).    
     arg(messageList.join("<br><br>=========<br><br>")).
     arg(depositInfo));
