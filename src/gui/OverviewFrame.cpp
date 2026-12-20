@@ -2137,7 +2137,7 @@ namespace WalletGui
 
   void OverviewFrame::webwalletClicked()
   {
-    QDesktopServices::openUrl(QUrl("https://wallet.conceal.network", QUrl::TolerantMode));
+    QDesktopServices::openUrl(QUrl("https://wallet.conceal.network/", QUrl::TolerantMode));
   }
 
   void OverviewFrame::tradingClicked()
@@ -2147,7 +2147,7 @@ namespace WalletGui
 
   void OverviewFrame::wikiClicked()
   {
-    QDesktopServices::openUrl(QUrl("https://conceal.network/wiki/doku.php?id=start", QUrl::TolerantMode));
+    QDesktopServices::openUrl(QUrl("https://conceal.network/wiki/", QUrl::TolerantMode));
   }
 
   void OverviewFrame::helpClicked()
