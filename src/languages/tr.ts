@@ -833,7 +833,7 @@ Lütfen bekle...</translation>
     </message>
     <message>
         <location filename="../gui/ui/overviewframe.ui" line="5803"/>
-        <source>Web Wallet</source>
+        <source>Next Wallet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

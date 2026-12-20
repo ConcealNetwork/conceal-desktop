@@ -960,7 +960,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <location line="+144"/>
-        <source>Web Wallet</source>
+        <source>Next Wallet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

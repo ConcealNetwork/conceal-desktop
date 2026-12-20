@@ -5800,7 +5800,7 @@ color: orange;
                <string notr="true"/>
               </property>
               <property name="text">
-               <string>Web Wallet</string>
+               <string>Next Wallet</string>
               </property>
               <property name="type" stdset="0">
                <string>sm</string>
