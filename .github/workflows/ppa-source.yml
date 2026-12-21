@@ -232,6 +232,7 @@ jobs:
       image: ${{ matrix.image }}
     steps:
       - name: Install build dependencies
+        shell: bash
         run: |
           set -euo pipefail
           apt-get update
