@@ -1,0 +1,26 @@
+Source: conceal-desktop
+Section: net
+Priority: optional
+Maintainer: Conceal Network <ccx@conceal.network>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               qtbase5-dev,
+               qttools5-dev-tools,
+               libqt5charts5-dev,
+               libboost-all-dev
+Standards-Version: 4.6.0
+Homepage: https://github.com/ConcealNetwork/conceal-desktop
+Rules-Requires-Root: no
+
+Package: conceal-desktop
+Architecture: amd64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Conceal Network desktop GUI wallet
+ Conceal Desktop is the graphical wallet for the Conceal Network (CCX),
+ providing private transfers, encrypted messages, deposits, and an optional
+ embedded full node or remote node connection.
+ .
+ Installing the package does not start a background service, create a wallet,
+ download blockchain data, or open network ports. User wallets and chain data
+ stay under ~/.conceal and are never modified on install, upgrade, or removal.
+ The binary is built for generic x86-64 CPUs with AES-NI.

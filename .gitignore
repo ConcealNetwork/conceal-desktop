@@ -79,3 +79,8 @@ security/
 .cursor/
 docs/
 
+# Local env and Debian packaging outputs
+.env
+/debian/
+/dist/
+
