@@ -1,0 +1,61 @@
+# Maintainer: Conceal Network <ccx@conceal.network>
+#
+# The workflow .github/workflows/archlinux.yml fills pkgver, pkgrel, _commit,
+# _core_commit, and sha256sums for the exact commits it builds.
+
+pkgname=conceal-desktop
+pkgver=6.7.8
+pkgrel=1
+_commit=0000000000000000000000000000000000000000
+_core_commit=0000000000000000000000000000000000000000
+pkgdesc='Conceal Network desktop GUI wallet'
+arch=('x86_64')
+url='https://github.com/ConcealNetwork/conceal-desktop'
+license=('MIT' 'LGPL-3.0-or-later' 'LGPL-2.1-or-later' 'BSD-3-Clause' 'Apache-2.0')
+depends=('boost-libs' 'glibc' 'libgcc' 'libstdc++' 'qt5-base')
+makedepends=('boost' 'cmake' 'git' 'qt5-tools')
+options=('!lto' '!debug')
+source=("$pkgname.bundle" "conceal-core.bundle")
+sha256sums=('0000000000000000000000000000000000000000000000000000000000000000'
+            '0000000000000000000000000000000000000000000000000000000000000000')
+
+prepare() {
+  rm -rf "$pkgname"
+  git clone --quiet --no-checkout "$srcdir/$pkgname.bundle" "$pkgname"
+  git -C "$pkgname" checkout --quiet --detach "$_commit"
+
+  # cryptonote/ holds only a .gitignore in this repository; the sources come
+  # from conceal-core at the pinned commit.
+  rm -rf "$pkgname/cryptonote"
+  git clone --quiet --no-checkout "$srcdir/conceal-core.bundle" "$pkgname/cryptonote"
+  git -C "$pkgname/cryptonote" checkout --quiet --detach "$_core_commit"
+}
+
+build() {
+  # Packaged binary must run on any x86-64 CPU with AES-NI, so a host -march
+  # from makepkg.conf is dropped and replaced with portable -march=x86-64;
+  # CMakeLists.txt adds -maes on Linux x86_64.
+  CFLAGS="$(sed -E 's/(^| )-march=[^ ]+//g' <<< "$CFLAGS") -march=x86-64"
+  CXXFLAGS="$(sed -E 's/(^| )-march=[^ ]+//g' <<< "$CXXFLAGS") -march=x86-64"
+  export CFLAGS CXXFLAGS
+
+  # src/resources.qrc embeds the compiled translations.
+  lrelease-qt5 "$pkgname"/src/languages/*.ts
+
+  cmake -S "$pkgname" -B build \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DSTATIC=OFF \
+    -Wno-dev
+  cmake --build build --parallel "${CCX_BUILD_JOBS:-2}"
+}
+
+package() {
+  install -Dm755 "build/$pkgname" "$pkgdir/usr/bin/$pkgname"
+  install -Dm644 "$pkgname/package/arch/$pkgname.desktop" "$pkgdir/usr/share/applications/$pkgname.desktop"
+  install -Dm644 "$pkgname/src/images/conceal-orange.png" "$pkgdir/usr/share/pixmaps/$pkgname.png"
+  install -Dm644 "$pkgname/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$pkgname/libqrencode/COPYING" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.libqrencode"
+  install -Dm644 "$pkgname/cryptonote/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.conceal-core"
+  install -Dm644 "$pkgname/cryptonote/external/miniupnpc/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.miniupnpc"
+  install -Dm644 "$pkgname/cryptonote/external/parallel_hashmap/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.parallel_hashmap"
+}
