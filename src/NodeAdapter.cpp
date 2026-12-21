@@ -61,15 +61,29 @@ public:
 
   ~InProcessNodeInitializer() override = default;
 
+  InitFailureKind initFailureKind() const
+  {
+    return m_initFailureKind;
+  }
+
   void start(Node **_node, const cn::Currency *currency, INodeCallback *_callback, logging::LoggerManager *_loggerManager,
              const cn::CoreConfig &_coreConfig, const cn::NetNodeConfig &_netNodeConfig)
   {
+    m_initFailureKind = InitFailureKind::None;
     (*_node) = createInprocessNode(*currency, *_loggerManager, _coreConfig, _netNodeConfig, *_callback);
     try
     {
-      (*_node)->init([this](std::error_code _err) {
+      (*_node)->init([this, _node](std::error_code _err) {
         if (_err)
         {
+          if (*_node != nullptr)
+          {
+            m_initFailureKind = (*_node)->getInitFailureKind();
+          }
+          if (m_initFailureKind == InitFailureKind::None)
+          {
+            m_initFailureKind = InitFailureKind::Other;
+          }
           Q_EMIT nodeInitFailedSignal(_err.value());
           QCoreApplication::processEvents();
           return;
@@ -81,6 +95,7 @@ public:
     }
     catch (std::exception&)
     {
+      m_initFailureKind = InitFailureKind::Other;
       Q_EMIT nodeInitFailedSignal(cn::error::INTERNAL_WALLET_ERROR);
       QCoreApplication::processEvents();
       return;
@@ -96,6 +111,9 @@ public:
     Q_CHECK_PTR(_node);
     (*_node)->deinit();
   }
+
+private:
+  InitFailureKind m_initFailureKind = InitFailureKind::None;
 };
 
 class RpcNodeInitializer : public QObject
@@ -158,7 +176,7 @@ NodeAdapter &NodeAdapter::instance()
   return inst;
 }
 
-NodeAdapter::NodeAdapter() : QObject(), m_inProcessNodeInitializer(new InProcessNodeInitializer), m_rpcNodeInitializer(new RpcNodeInitializer)
+NodeAdapter::NodeAdapter() : QObject(), m_node(nullptr), m_initFailureKind(InitFailureKind::None), m_inProcessNodeInitializer(new InProcessNodeInitializer), m_rpcNodeInitializer(new RpcNodeInitializer)
 {
   m_inProcessNodeInitializer->moveToThread(&m_inProcessNodeInitializerThread);
   m_rpcNodeInitializer->moveToThread(&m_rpcNodeInitializerThread);
@@ -200,9 +218,15 @@ std::unique_ptr<cn::IWallet> NodeAdapter::createWallet() const
   return m_node->createWallet();
 }
 
+InitFailureKind NodeAdapter::getInitFailureKind() const
+{
+  return m_initFailureKind;
+}
+
 bool NodeAdapter::init()
 {
   Q_ASSERT(m_node == nullptr);
+  m_initFailureKind = InitFailureKind::None;
 
   /* First get the connection type */
   QString connection = Settings::instance().getConnection();
@@ -303,6 +327,11 @@ bool NodeAdapter::initInProcessNode()
 
   if (waitLoop.exec() != 0 || !initCompleted)
   {
+    m_initFailureKind = m_inProcessNodeInitializer->initFailureKind();
+    if (m_initFailureKind == InitFailureKind::None)
+    {
+      m_initFailureKind = InitFailureKind::Other;
+    }
     return false;
   }
 
@@ -330,6 +359,7 @@ bool NodeAdapter::initRpcNode()
 
   if (waitLoop.exec() != 0 || !initCompleted)
   {
+    m_initFailureKind = InitFailureKind::Other;
     return false;
   }
 

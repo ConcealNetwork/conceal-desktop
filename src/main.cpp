@@ -43,7 +43,7 @@ inline void newLogString(const QString& _string)
   if (match.hasMatch())
   {
     QString message = match.captured(0).toUpper();
-    splashScreen->showMessage(message, Qt::AlignCenter | Qt::AlignBottom, Qt::darkGray);
+    splashScreen->showMessage(message, Qt::AlignCenter | Qt::AlignBottom, QColor("#aaa49d"));
   }
 }
 
@@ -131,12 +131,33 @@ int main(int argc, char* argv[])
   if (!NodeAdapter::instance().init())
   {
     splashScreen->hide();
+    const InitFailureKind kind = NodeAdapter::instance().getInitFailureKind();
     NodeAdapter::instance().deinit();
-    QMessageBox::warning(
-        nullptr, QObject::tr("Fail"),
-        QObject::tr("%1 Wallet failed to start.\nCheck that port %2 is not already in use.")
-            .arg(CurrencyAdapter::instance().getCurrencyDisplayName())
-            .arg(Settings::instance().getP2pBindPort()));
+    const QString currencyName = CurrencyAdapter::instance().getCurrencyDisplayName();
+    if (kind == InitFailureKind::Blockchain)
+    {
+      QMessageBox::warning(
+          nullptr, QObject::tr("Fail"),
+          QObject::tr("%1 Wallet failed to start.\n"
+                      "Local blockchain data may be corrupt.")
+              .arg(currencyName));
+    }
+    else if (kind == InitFailureKind::P2pBind)
+    {
+      QMessageBox::warning(
+          nullptr, QObject::tr("Fail"),
+          QObject::tr("%1 Wallet failed to start.\nCheck that port %2 is not already in use.")
+              .arg(currencyName)
+              .arg(Settings::instance().getP2pBindPort()));
+    }
+    else
+    {
+      QMessageBox::warning(
+          nullptr, QObject::tr("Fail"),
+          QObject::tr("%1 Wallet failed to start.\nCheck Concealwallet.log in the data folder:\n%2")
+              .arg(currencyName)
+              .arg(Settings::instance().getDataDir().absolutePath()));
+    }
     return 0;
   }
 

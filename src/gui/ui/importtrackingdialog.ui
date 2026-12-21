@@ -14,7 +14,7 @@
    <string>Import Tracking Key</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">background-color: #282d31; color: #ddd; border: 0px;</string>
+   <string notr="true">background-color: #221f1c; color: #ddd; border: 0px;</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="spacing">
@@ -172,7 +172,8 @@ font-weight: bold;</string>
          </font>
         </property>
         <property name="styleSheet">
-         <string notr="true">padding: 3px; border: 1px solid #555; border-radius: 5px;   color: #aaa; padding: 5px;</string>
+         <string notr="true">background-color: #2f2c28;
+padding: 3px; border: 1px solid #3a3631; border-radius: 12px;   color: #aaa; padding: 5px;</string>
         </property>
        </widget>
       </item>
@@ -251,7 +252,8 @@ font-weight: bold;</string>
             </font>
            </property>
            <property name="styleSheet">
-            <string notr="true">padding: 3px; border: 1px solid #555; border-radius: 5px;   color: #aaa; padding: 5px;</string>
+            <string notr="true">background-color: #2f2c28;
+padding: 3px; border: 1px solid #3a3631; border-radius: 12px;   color: #aaa; padding: 5px;</string>
            </property>
           </widget>
          </item>
@@ -269,7 +271,8 @@ font-weight: bold;</string>
             </font>
            </property>
            <property name="styleSheet">
-            <string notr="true">padding: 3px; border: 1px solid #555; border-radius: 5px;   color: #aaa;</string>
+            <string notr="true">background-color: #2f2c28;
+padding: 3px; border: 1px solid #3a3631; border-radius: 12px;   color: #aaa;</string>
            </property>
            <property name="text">
             <string notr="true"/>

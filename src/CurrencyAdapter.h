@@ -9,6 +9,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 #include <QString>
 
 #include "CryptoNoteCore/Currency.h"
@@ -24,7 +26,7 @@ public:
   QString getCurrencyDisplayName() const;
   QString getCurrencyName() const;
   QString getCurrencyTicker() const;
-  quint64 calculateInterest(quint64 _amount, quint32 _term, uint32_t lockheight) const;
+  quint64 calculateInterest(quint64 _amount, quint32 _term, uint32_t lockHeight) const;
   quint64 getMinimumFee() const;
   quint64 getMinimumFeeV1() const;  
   quint64 getMinimumFeeBanking() const;  

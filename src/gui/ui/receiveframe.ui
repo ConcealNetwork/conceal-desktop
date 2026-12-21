@@ -21,7 +21,7 @@
   </property>
   <property name="styleSheet">
    <string notr="true">border: 0px;
-background-color: #282d31;
+background-color: #191715;
 color: #ddd;</string>
   </property>
   <property name="frameShape">
@@ -311,7 +311,7 @@ padding: 10px;</string>
     color: #fff;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }
 
@@ -320,7 +320,7 @@ QPushButton#m_copySpendKeyButton:hover
     color: orange;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }</string>
               </property>
@@ -355,7 +355,7 @@ QPushButton#m_copySpendKeyButton:hover
     color: #fff;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }
 
@@ -364,7 +364,7 @@ QPushButton#m_copyViewKeyButton:hover
     color: orange;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }</string>
               </property>
@@ -399,7 +399,7 @@ QPushButton#m_copyViewKeyButton:hover
     color: #fff;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }
 
@@ -408,7 +408,7 @@ QPushButton#m_backButton_4:hover
     color: orange;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }</string>
               </property>
@@ -631,7 +631,7 @@ margin-left: 3em;</string>
     color: #fff;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }
 
@@ -640,7 +640,7 @@ QPushButton#m_showSeed:hover
     color: orange;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }</string>
               </property>
@@ -669,7 +669,7 @@ QPushButton#m_showSeed:hover
     color: #fff;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }
 
@@ -678,7 +678,7 @@ QPushButton#m_backButton:hover
     color: orange;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }</string>
               </property>
@@ -731,7 +731,7 @@ QPushButton#m_backButton:hover
     color: #fff;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }
 
@@ -740,7 +740,7 @@ QPushButton#m_showPrivate:hover
     color: orange;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }</string>
               </property>
@@ -769,7 +769,7 @@ QPushButton#m_showPrivate:hover
     color: #fff;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }
 
@@ -778,7 +778,7 @@ QPushButton#m_showGUI:hover
     color: orange;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }</string>
               </property>
@@ -955,7 +955,7 @@ Please generate a new wallet in order to get the 25 word Mnemonic seed and trans
     color: #fff;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }
 
@@ -964,7 +964,7 @@ QPushButton#m_copySeedButton:hover
     color: orange;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }</string>
               </property>
@@ -993,7 +993,7 @@ QPushButton#m_copySeedButton:hover
     color: #fff;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }
 
@@ -1002,7 +1002,7 @@ QPushButton#m_backButton_2:hover
     color: orange;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }</string>
               </property>
@@ -1203,7 +1203,7 @@ p, li { white-space: pre-wrap; }
     color: #fff;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }
 
@@ -1212,7 +1212,7 @@ QPushButton#m_copyGUIKeyButton:hover
     color: orange;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }</string>
               </property>
@@ -1247,7 +1247,7 @@ QPushButton#m_copyGUIKeyButton:hover
     color: #fff;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }
 
@@ -1256,7 +1256,7 @@ QPushButton#m_backButton_3:hover
     color: orange;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }</string>
               </property>

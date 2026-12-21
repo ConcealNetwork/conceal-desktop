@@ -54,8 +54,8 @@
      </property>
      <property name="styleSheet">
       <string notr="true">border: none;
-border-radius: 10px;
-color: #282d31;
+border-radius: 12px;
+color: #191715;
 background-color: orange;
 </string>
      </property>

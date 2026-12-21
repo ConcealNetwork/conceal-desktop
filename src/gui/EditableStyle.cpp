@@ -8,12 +8,54 @@
 #include "EditableStyle.h"
 
 #include <QApplication>
+#include <QBitmap>
+#include <QEvent>
 #include <QFontDatabase>
+#include <QPainter>
 
 #include "Settings.h"
 
 namespace WalletGui
 {
+  namespace
+  {
+    const int kWindowRadius = 12;
+
+    void updateRoundedMask(QWidget *widget)
+    {
+      if (widget->width() <= 0 || widget->height() <= 0)
+      {
+        return;
+      }
+      QBitmap bitmap(widget->size());
+      bitmap.fill(Qt::color0);
+      QPainter painter(&bitmap);
+      painter.setPen(Qt::NoPen);
+      painter.setBrush(Qt::color1);
+      painter.drawRoundedRect(widget->rect(), kWindowRadius, kWindowRadius);
+      widget->setMask(bitmap);
+    }
+
+    class RoundedWindowFilter : public QObject
+    {
+    public:
+      explicit RoundedWindowFilter(QObject *parent) : QObject(parent) {}
+
+    protected:
+      bool eventFilter(QObject *watched, QEvent *event) override
+      {
+        if (event->type() == QEvent::Resize || event->type() == QEvent::Show ||
+            event->type() == QEvent::WinIdChange)
+        {
+          if (QWidget *widget = qobject_cast<QWidget *>(watched))
+          {
+            updateRoundedMask(widget);
+          }
+        }
+        return QObject::eventFilter(watched, event);
+      }
+    };
+  }
   EditableStyle::~EditableStyle()
   {
     widgets.clear();
@@ -98,11 +140,11 @@ namespace WalletGui
                      "QHeaderView::section"
                      "{"
                      "font-size: %1 px;"
-                     "background-color: #282d31;"
+                     "background-color: #191715;"
                      "color: #fff;"
                      "font-weight: bold;"
                      "height: 37px;"
-                     "border: 1px solid #444;"
+                     "border: 1px solid #3a3631;"
                      "padding-left: .5em;"
                      "}"
                      "QTreeView::item"
@@ -118,8 +160,8 @@ namespace WalletGui
                      "}"
                      "QTreeView"
                      "{"
-                     "alternate-background-color: #212529;"
-                     "background: #282d31"
+                     "alternate-background-color: #24221e;"
+                     "background: #191715"
                      "}")
                      .arg(baseFontSize);
     b1Style = QString(
@@ -128,7 +170,7 @@ namespace WalletGui
                   "font-size: %1 px;"
                   "color:#fff;"
                   "border:1px solid orange;"
-                  "border-radius:5px;"
+                  "border-radius:12px;"
                   "padding: 5px;"
                   "}"
                   "QPushButton:hover"
@@ -142,7 +184,7 @@ namespace WalletGui
                   "font-size: %1 px;"
                   "color: orange;"
                   "border:1px solid orange;"
-                  "border-radius: 5px"
+                  "border-radius: 12px"
                   "}"
                   "QPushButton:hover"
                   "{"
@@ -234,4 +276,32 @@ namespace WalletGui
   QList<QLabel *> EditableStyle::getLabels() { return QList<QLabel *>(); }
 
   void EditableStyle::applyStyles() { }
+
+  void EditableStyle::applyRoundedWindow(QWidget *widget, const QString &background)
+  {
+    widget->setAttribute(Qt::WA_TranslucentBackground, false);
+    widget->setAutoFillBackground(true);
+    const QString typeName = widget->inherits("QDialog")
+                                 ? QStringLiteral("QDialog")
+                                 : QString::fromLatin1(widget->metaObject()->className());
+    widget->setStyleSheet(
+        QString("%1 {"
+                "background-color: %2;"
+                "color: #ddd;"
+                "border: 1px solid #3a3631;"
+                "border-radius: 12px;"
+                "}")
+            .arg(typeName, background));
+    if (!widget->property("roundedWindow").toBool())
+    {
+      widget->setProperty("roundedWindow", true);
+      widget->installEventFilter(new RoundedWindowFilter(widget));
+    }
+    updateRoundedMask(widget);
+  }
+
+  void EditableStyle::applyDialogChrome(QWidget *dialog)
+  {
+    applyRoundedWindow(dialog, "#221f1c");
+  }
 }  // namespace WalletGui

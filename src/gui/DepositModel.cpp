@@ -178,7 +178,7 @@ QVariant DepositModel::getDisplayRole(const QModelIndex& _index) const {
   if (isPendingRow(_index.row())) {
     const PendingDepositRow& pr = m_pendingDeposits[pendingIndex(_index.row())];
     const quint64 pendingInterest = CurrencyAdapter::instance().calculateInterest(
-        pr.amount, pr.term, NodeAdapter::instance().getLastKnownBlockHeight());
+        pr.amount, pr.term, NodeAdapter::instance().getLastKnownBlockHeight() + 1);
     switch (_index.column()) {
     case COLUMN_STATE:
       return tr("Pending");
@@ -385,7 +385,7 @@ QVariant DepositModel::getUserRole(const QModelIndex& _index, int _role) const {
     case ROLE_DEPOSIT_AMOUNT:
       return pr.amount;
     case ROLE_DEPOSIT_INTEREST:
-      return CurrencyAdapter::instance().calculateInterest(pr.amount, pr.term, NodeAdapter::instance().getLastKnownBlockHeight());
+      return CurrencyAdapter::instance().calculateInterest(pr.amount, pr.term, NodeAdapter::instance().getLastKnownBlockHeight() + 1);
     default:
       return QVariant();
     }
@@ -405,7 +405,7 @@ QVariant DepositModel::getUserRole(const QModelIndex& _index, int _role) const {
     return static_cast<quint64>(deposit.amount);
 
   case ROLE_DEPOSIT_INTEREST:
-    return CurrencyAdapter::instance().calculateInterest(deposit.amount, deposit.term, NodeAdapter::instance().getLastKnownBlockHeight());
+    return static_cast<quint64>(deposit.interest);
   
 
   case ROLE_STATE:

@@ -476,7 +476,7 @@ namespace WalletGui
     completer->setCaseSensitivity(Qt::CaseInsensitive);
     QTreeView* popup = new QTreeView;
     completer->setPopup(popup);
-    popup->setStyleSheet("background-color: #282d31; color: #aaa");
+    popup->setStyleSheet("background-color: #191715; color: #aaa");
     popup->setIndentation(0);
     popup->header()->setStretchLastSection(false);
     popup->header()->setSectionResizeMode(1, QHeaderView::Stretch);
@@ -1769,7 +1769,7 @@ namespace WalletGui
     uint32_t blocksPerDeposit = CurrencyAdapter::instance().getCurrency().depositMinTermV3();
     quint64 amount = CurrencyAdapter::instance().parseAmount(m_ui->m_amountSpin->cleanText());
     quint32 term = m_ui->m_timeSpin->value() * blocksPerDeposit;
-    quint64 interest = CurrencyAdapter::instance().calculateInterest(amount, term, NodeAdapter::instance().getLastKnownBlockHeight());
+    quint64 interest = CurrencyAdapter::instance().calculateInterest(amount, term, NodeAdapter::instance().getLastKnownBlockHeight() + 1);
     qreal termRate = DepositModel::calculateRate(amount, interest);
     m_ui->m_interestEarnedLabel->setText(QString("%1 %2").arg(CurrencyAdapter::instance().formatAmount(interest)).arg(CurrencyAdapter::instance().getCurrencyTicker().toUpper()));
     m_ui->m_interestRateLabel->setText(QString("%3 %").arg(QString::number(termRate * 100, 'f', 4)));
@@ -2137,7 +2137,7 @@ namespace WalletGui
 
   void OverviewFrame::webwalletClicked()
   {
-    QDesktopServices::openUrl(QUrl("https://wallet.conceal.network", QUrl::TolerantMode));
+    QDesktopServices::openUrl(QUrl("https://wallet.conceal.network/", QUrl::TolerantMode));
   }
 
   void OverviewFrame::tradingClicked()
@@ -2147,7 +2147,7 @@ namespace WalletGui
 
   void OverviewFrame::wikiClicked()
   {
-    QDesktopServices::openUrl(QUrl("https://conceal.network/wiki/doku.php?id=start", QUrl::TolerantMode));
+    QDesktopServices::openUrl(QUrl("https://conceal.network/wiki/", QUrl::TolerantMode));
   }
 
   void OverviewFrame::helpClicked()

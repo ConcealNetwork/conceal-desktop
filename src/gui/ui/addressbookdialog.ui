@@ -19,7 +19,7 @@
    <string>Select address</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">background-color: #282d31; color: #ddd;</string>
+   <string notr="true">background-color: #221f1c; color: #ddd;</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <property name="leftMargin">
@@ -40,7 +40,7 @@
       <font/>
      </property>
      <property name="styleSheet">
-      <string notr="true">background-color: #282d31; color: #ddd; border: 0px;
+      <string notr="true">background-color: #221f1c; color: #ddd; border: 0px;
 </string>
      </property>
     </widget>
@@ -80,7 +80,7 @@
     color: orange; ;
     border: 1px solid orange;
     font-size: 16px;
-    border-radius: 5px; 
+    border-radius: 12px; 
 }
 
 QPushButton#m_okButton:hover
@@ -88,7 +88,7 @@ QPushButton#m_okButton:hover
     color:#FFD700; ;
     border: 1px solid orange;
     font-size: 16px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }</string>
        </property>

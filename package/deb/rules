@@ -1,0 +1,34 @@
+#!/usr/bin/make -f
+# The packaging workflow copies package/deb to debian/ before building.
+# See package/deb/README.md.
+
+# Ubuntu enables LTO by default; with it, the cn_slow_hash templates fail to link.
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=-lto
+export DEB_CFLAGS_MAINT_APPEND = -march=x86-64
+export DEB_CXXFLAGS_MAINT_APPEND = -march=x86-64
+
+LRELEASE := /usr/lib/qt5/bin/lrelease
+
+%:
+	dh $@ --buildsystem=cmake --builddir=build
+
+override_dh_auto_clean:
+	dh_auto_clean
+	if [ ! -d .git ]; then rm -f src/languages/*.qm src/languages/qt/*.qm; fi
+
+override_dh_auto_configure:
+	test -x $(LRELEASE)
+	$(LRELEASE) src/languages/*.ts src/languages/qt/*.ts
+	dh_auto_configure -- \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DSTATIC=OFF \
+		-Wno-dev
+
+override_dh_auto_test:
+
+# Upstream CMake has legacy install() rules pointing at old file paths;
+# install the packaged files directly into the staging directory.
+override_dh_auto_install:
+	install -Dm755 build/conceal-desktop debian/conceal-desktop/usr/bin/conceal-desktop
+	install -Dm644 package/arch/conceal-desktop.desktop debian/conceal-desktop/usr/share/applications/conceal-desktop.desktop
+	install -Dm644 src/images/conceal-orange.png debian/conceal-desktop/usr/share/pixmaps/conceal-desktop.png
