@@ -20,7 +20,7 @@
    <string>Deposit Details</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">background-color: #282d31;
+   <string notr="true">background-color: #221f1c;
 color: #ddd;
 border: 0px;
 </string>
@@ -54,9 +54,12 @@ border: 0px;
      </property>
      <property name="styleSheet">
       <string notr="true">color: #ddd;
-   border-right: 0px;
-   font-size: 20px;
-   </string>
+background-color: #2f2c28;
+border: 1px solid #3a3631;
+border-radius: 12px;
+font-size: 20px;
+padding: 4px;
+</string>
      </property>
      <property name="text">
       <string>Deposit Details</string>

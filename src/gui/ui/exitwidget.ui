@@ -14,7 +14,7 @@
    <string>Saving data</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">background-color: #282d31;
+   <string notr="true">background-color: #191715;
 color: #ddd;
 border: 0px;</string>
   </property>

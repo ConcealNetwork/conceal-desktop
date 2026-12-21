@@ -42,7 +42,7 @@
     <normaloff>:/images/conceal-logo</normaloff>:/images/conceal-logo</iconset>
   </property>
   <property name="styleSheet">
-   <string notr="true">background-color: #282d31;
+   <string notr="true">background-color: #191715;
 color: #ccc;</string>
   </property>
   <widget class="QWidget" name="centralwidget">

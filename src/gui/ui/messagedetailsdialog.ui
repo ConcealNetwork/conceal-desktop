@@ -14,7 +14,7 @@
    <string>Message Details</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">background-color: #282d31;
+   <string notr="true">background-color: #221f1c;
 color: #ddd;</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">

@@ -43,7 +43,7 @@ inline void newLogString(const QString& _string)
   if (match.hasMatch())
   {
     QString message = match.captured(0).toUpper();
-    splashScreen->showMessage(message, Qt::AlignCenter | Qt::AlignBottom, Qt::darkGray);
+    splashScreen->showMessage(message, Qt::AlignCenter | Qt::AlignBottom, QColor("#aaa49d"));
   }
 }
 

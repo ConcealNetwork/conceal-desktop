@@ -7,6 +7,7 @@
 
 #include "AddressBookDialog.h"
 #include "AddressBookModel.h"
+#include "EditableStyle.h"
 
 #include "ui_addressbookdialog.h"
 

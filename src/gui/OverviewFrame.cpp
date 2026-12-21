@@ -476,7 +476,7 @@ namespace WalletGui
     completer->setCaseSensitivity(Qt::CaseInsensitive);
     QTreeView* popup = new QTreeView;
     completer->setPopup(popup);
-    popup->setStyleSheet("background-color: #282d31; color: #aaa");
+    popup->setStyleSheet("background-color: #191715; color: #aaa");
     popup->setIndentation(0);
     popup->header()->setStretchLastSection(false);
     popup->header()->setSectionResizeMode(1, QHeaderView::Stretch);

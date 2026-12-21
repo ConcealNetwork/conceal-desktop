@@ -19,6 +19,7 @@ namespace WalletGui {
 MessageDetailsDialog::MessageDetailsDialog(const QModelIndex& _index, QWidget* _parent) : QDialog(_parent),
   m_ui(new Ui::MessageDetailsDialog) {
   m_ui->setupUi(this);
+  EditableStyle::applyRoundedWindow(m_ui->m_messageTextEdit, "#191715");
   QModelIndex modelIndex = MessagesModel::instance().index(_index.data(MessagesModel::ROLE_ROW).toInt(), 0);
   m_dataMapper.setModel(&MessagesModel::instance());
   m_dataMapper.addMapping(m_ui->m_heightLabel, MessagesModel::COLUMN_HEIGHT, "text");
@@ -31,6 +32,7 @@ MessageDetailsDialog::MessageDetailsDialog(const QModelIndex& _index, QWidget* _
   m_ui->b1_prevButton->setEnabled(m_dataMapper.currentIndex() > 0);
   m_ui->b1_nextButton->setEnabled(m_dataMapper.currentIndex() < MessagesModel::instance().rowCount() - 1);
   setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
+  EditableStyle::applyDialogChrome(this);
   EditableStyle::setStyles(Settings::instance().getFontSize());
 }
 

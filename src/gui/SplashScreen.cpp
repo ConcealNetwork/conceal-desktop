@@ -9,6 +9,8 @@
 
 #include <QtWidgets>
 
+#include "gui/EditableStyle.h"
+
 SplashScreen::SplashScreen(QWidget* parent) : QWidget(parent)
 {
   QFont splashFont;
@@ -19,18 +21,18 @@ SplashScreen::SplashScreen(QWidget* parent) : QWidget(parent)
 
   image = new QLabel();
   image->setPixmap(QPixmap(":/images/splash"));
+  image->setStyleSheet("background: transparent; border: none;");
 
   text = new QLabel();
-  palette.setColor(QPalette::WindowText, Qt::darkGray);
-  text->setAutoFillBackground(true);
-  text->setPalette(palette);
+  text->setAutoFillBackground(false);
+  text->setStyleSheet("background: transparent; border: none; color: #aaa49d;");
   text->setText(QObject::tr("STARTING WALLET"));
   text->setAlignment(Qt::AlignCenter);
   text->setFont(splashFont);
 
   minimizeButton = new QPushButton();
   minimizeButton->setIcon(QIcon(":/icons/minimize"));
-  minimizeButton->setStyleSheet("text-align: right; border: none;");
+  minimizeButton->setStyleSheet("text-align: right; border: none; background: transparent;");
 
   connect(minimizeButton, SIGNAL(released()), this, SLOT(minimize()));
 
@@ -41,10 +43,9 @@ SplashScreen::SplashScreen(QWidget* parent) : QWidget(parent)
   setLayout(layout);
 
   setFixedSize(500, 325);
-
-  setStyleSheet("background-color: #282d31;");
-  setWindowIcon(QIcon(":/images/conceal-logo"));
   setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
+  setWindowIcon(QIcon(":/images/conceal-logo"));
+  WalletGui::EditableStyle::applyRoundedWindow(this, "#2f2c28");
 }
 
 void SplashScreen::centerOnScreen(QApplication* app)
@@ -55,10 +56,9 @@ void SplashScreen::centerOnScreen(QApplication* app)
 
 void SplashScreen::showMessage(const QString& message, Qt::Alignment alignment, const QColor& color)
 {
-  palette.setColor(QPalette::WindowText, color);
-  text->setAutoFillBackground(true);
-
-  text->setPalette(palette);
+  text->setAutoFillBackground(false);
+  text->setStyleSheet(
+      QString("background: transparent; border: none; color: %1;").arg(color.name()));
   text->setText(message);
   text->setAlignment(alignment);
 }

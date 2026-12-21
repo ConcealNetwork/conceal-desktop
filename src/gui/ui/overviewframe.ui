@@ -78,13 +78,13 @@ border: none;</string>
       <string notr="true">* {
 border: 0px; 
 color: #aaa; 
-background-color: #282d31;
+background-color: #191715;
 }
 
 QPushButton[type=&quot;b1&quot;]{
 color: #fff;
 border: 1px solid orange;
-border-radius: 5px;
+border-radius: 12px;
 padding: 5px;
 }
 
@@ -521,7 +521,7 @@ color: orange;
          </size>
         </property>
         <property name="styleSheet">
-         <string notr="true">background-color: #282d31; border-right: 1px solid #444;</string>
+         <string notr="true">background-color: #191715; border-right: 1px solid #3a3631;</string>
         </property>
         <property name="title">
          <string/>
@@ -546,22 +546,23 @@ color: orange;
           <widget class="QLabel" name="label_42">
            <property name="minimumSize">
             <size>
-             <width>170</width>
-             <height>170</height>
+             <width>140</width>
+             <height>140</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
-             <width>170</width>
-             <height>170</height>
+             <width>140</width>
+             <height>140</height>
             </size>
            </property>
            <property name="styleSheet">
-            <string notr="true">padding: 40px;
-border:none;</string>
+            <string notr="true">padding: 8px;
+border: none;
+background: transparent;</string>
            </property>
            <property name="pixmap">
-            <pixmap resource="../../resources.qrc">:/images/conceal-logo</pixmap>
+            <pixmap resource="../../resources.qrc">:/images/conceal-logo-orange</pixmap>
            </property>
            <property name="scaledContents">
             <bool>true</bool>
@@ -612,7 +613,7 @@ QPushButton:hover {
 text-align: left; color: orange; 
 padding-left: 20px;
 border: none;
-background-color: #333;
+background-color: #2f2c28;
 }</string>
            </property>
            <property name="text">
@@ -671,7 +672,7 @@ QPushButton:hover {
 text-align: left; color: orange; 
 padding-left: 20px;
 border: none;
-background-color: #333;
+background-color: #2f2c28;
 }</string>
            </property>
            <property name="text">
@@ -730,7 +731,7 @@ QPushButton:hover {
 text-align: left; color: orange; 
 padding-left: 20px;
 border: none;
-background-color: #333;
+background-color: #2f2c28;
 }</string>
            </property>
            <property name="text">
@@ -789,7 +790,7 @@ QPushButton:hover {
 text-align: left; color: orange; 
 padding-left: 20px;
 border: none;
-background-color: #333;
+background-color: #2f2c28;
 }</string>
            </property>
            <property name="text">
@@ -848,7 +849,7 @@ QPushButton:hover {
 text-align: left; color: orange; 
 padding-left: 20px;
 border: none;
-background-color: #333;
+background-color: #2f2c28;
 }</string>
            </property>
            <property name="text">
@@ -907,7 +908,7 @@ QPushButton:hover {
 text-align: left; color: orange; 
 padding-left: 20px;
 border: none;
-background-color: #333;
+background-color: #2f2c28;
 }</string>
            </property>
            <property name="text">
@@ -960,7 +961,7 @@ QPushButton:hover {
 text-align: left; color: orange; 
 padding-left: 20px;
 border: none;
-background-color: #333;
+background-color: #2f2c28;
 }</string>
            </property>
            <property name="text">
@@ -1026,7 +1027,7 @@ QPushButton:hover {
 text-align: left; color: orange; 
 padding-left: 20px;
 border: none;
-background-color: #333;
+background-color: #2f2c28;
 }</string>
            </property>
            <property name="text">
@@ -1075,7 +1076,7 @@ QPushButton:hover {
 text-align: left; color: orange; 
 padding-left: 20px;
 border: none;
-background-color: #333;
+background-color: #2f2c28;
 }</string>
            </property>
            <property name="text">
@@ -1130,7 +1131,7 @@ QPushButton:hover {
 text-align: left; color: orange; 
 padding-left: 20px;
 border: none;
-background-color: #333;
+background-color: #2f2c28;
 }</string>
            </property>
            <property name="text">
@@ -1178,7 +1179,7 @@ QPushButton:hover {
 text-align: left; color: orange; 
 padding-left: 20px;
 border: none;
-background-color: #333;
+background-color: #2f2c28;
 }</string>
            </property>
            <property name="text">
@@ -1289,7 +1290,8 @@ padding-left: 5px</string>
             </font>
            </property>
            <property name="styleSheet">
-            <string notr="true">padding: 3px; border: 1px solid #444; border-radius: 5px;   color: #aaa;</string>
+            <string notr="true">background-color: #2f2c28;
+padding: 3px; border: 1px solid #3a3631; border-radius: 12px;   color: #aaa;</string>
            </property>
            <property name="text">
             <string/>
@@ -1420,7 +1422,8 @@ border-radius: 2px;</string>
             </font>
            </property>
            <property name="styleSheet">
-            <string notr="true">padding: 3px; border: 1px solid #444; border-radius: 5px;   color: #aaa;</string>
+            <string notr="true">background-color: #2f2c28;
+padding: 3px; border: 1px solid #3a3631; border-radius: 12px;   color: #aaa;</string>
            </property>
            <property name="text">
             <string notr="true">0.000000</string>
@@ -1442,7 +1445,8 @@ border-radius: 2px;</string>
             </size>
            </property>
            <property name="styleSheet">
-            <string notr="true">QPushButton#m_percent25{ padding: 3px; border: 1px solid #444; border-radius: 5px;   color: #aaa; }
+            <string notr="true">background-color: #2f2c28;
+QPushButton#m_percent25{ padding: 3px; border: 1px solid #3a3631; border-radius: 12px;   color: #aaa; }
                                                     QPushButton#m_percent25:hover{ color: white;}
                                                 </string>
            </property>
@@ -1466,7 +1470,8 @@ border-radius: 2px;</string>
             </size>
            </property>
            <property name="styleSheet">
-            <string notr="true">QPushButton#m_percent50{ padding: 3px; border: 1px solid #444; border-radius: 5px;   color: #aaa;}
+            <string notr="true">background-color: #2f2c28;
+QPushButton#m_percent50{ padding: 3px; border: 1px solid #3a3631; border-radius: 12px;   color: #aaa;}
                                                     QPushButton#m_percent50:hover{ color: white;}
                                                 </string>
            </property>
@@ -1520,7 +1525,8 @@ padding-left: 5px</string>
             </font>
            </property>
            <property name="styleSheet">
-            <string notr="true">padding: 3px; border: 1px solid #444; border-radius: 5px;   color: #aaa;</string>
+            <string notr="true">background-color: #2f2c28;
+padding: 3px; border: 1px solid #3a3631; border-radius: 12px;   color: #aaa;</string>
            </property>
            <property name="text">
             <string/>
@@ -1600,7 +1606,8 @@ padding-left: 5px</string>
             </size>
            </property>
            <property name="styleSheet">
-            <string notr="true">QPushButton#m_percent100{ padding: 3px; border: 1px solid #444; border-radius: 5px;   color: #aaa;}
+            <string notr="true">background-color: #2f2c28;
+QPushButton#m_percent100{ padding: 3px; border: 1px solid #3a3631; border-radius: 12px;   color: #aaa;}
                                                     QPushButton#m_percent100:hover{ color: white;}
                                                 </string>
            </property>
@@ -1629,7 +1636,8 @@ padding-left: 5px</string>
             </font>
            </property>
            <property name="styleSheet">
-            <string notr="true">padding: 3px; border: 1px solid #444; border-radius: 5px;   color: #aaa;</string>
+            <string notr="true">background-color: #2f2c28;
+padding: 3px; border: 1px solid #3a3631; border-radius: 12px;   color: #aaa;</string>
            </property>
            <property name="text">
             <string/>
@@ -1799,7 +1807,8 @@ padding-left: 5px</string>
             </font>
            </property>
            <property name="styleSheet">
-            <string notr="true">padding: 3px; border: 1px solid #444; border-radius: 5px;   color: #aaa;</string>
+            <string notr="true">background-color: #2f2c28;
+padding: 3px; border: 1px solid #3a3631; border-radius: 12px;   color: #aaa;</string>
            </property>
            <property name="text">
             <string/>
@@ -1880,7 +1889,7 @@ border: none;</string>
          </sizepolicy>
         </property>
         <property name="styleSheet">
-         <string notr="true">border-top: 1px solid #444;</string>
+         <string notr="true">border-top: 1px solid #3a3631;</string>
         </property>
         <property name="title">
          <string/>
@@ -2824,10 +2833,11 @@ Public License instead of this License.  But first, please read
                 </font>
                </property>
                <property name="styleSheet">
-                <string notr="true">border: 1px solid #444;
+                <string notr="true">background-color: #2f2c28;
+border: 1px solid #3a3631;
   color: #ccc;
   padding: 12px;
-  border-radius: 5px;</string>
+  border-radius: 12px;</string>
                </property>
                <property name="text">
                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;ABOUT CONCEAL&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Conceal.Network is a decentralized blockchain bank, with deposits and investments paying interest rates, without involvement of financial institutions, powered by 100% open source code. Conceal.Network enables untraceable and anonymous messaging, and a secure way to transfer funds. Using a distributed public ledger, the sender and receiver are kept anonymous.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;http://opensource.org/licenses/MIT&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#ffa500;&quot;&gt;https://opensource.org/licenses/MIT&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://conceal.network/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#ffa500;&quot;&gt;https://conceal.network/&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -2871,9 +2881,10 @@ Public License instead of this License.  But first, please read
                 </sizepolicy>
                </property>
                <property name="styleSheet">
-                <string notr="true">border: 1px solid #444;
+                <string notr="true">background-color: #2f2c28;
+border: 1px solid #3a3631;
 color: #ccc;
-border-radius: 5px;</string>
+border-radius: 12px;</string>
                </property>
                <layout class="QVBoxLayout" name="verticalLayout_10">
                 <property name="leftMargin">
@@ -3379,7 +3390,8 @@ border: none;</string>
             </font>
            </property>
            <property name="styleSheet">
-            <string notr="true">padding: 3px; border: 1px solid #444; border-radius: 5px;   color: #aaa;</string>
+            <string notr="true">background-color: #2f2c28;
+padding: 3px; border: 1px solid #3a3631; border-radius: 12px;   color: #aaa;</string>
            </property>
            <property name="text">
             <string/>
@@ -3465,7 +3477,8 @@ padding-left: 5px</string>
             </font>
            </property>
            <property name="styleSheet">
-            <string notr="true">padding: 3px; border: 1px solid #444; border-radius: 5px;   color: #aaa;</string>
+            <string notr="true">background-color: #2f2c28;
+padding: 3px; border: 1px solid #3a3631; border-radius: 12px;   color: #aaa;</string>
            </property>
            <property name="html">
             <string notr="true">&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
@@ -3499,8 +3512,10 @@ p, li { white-space: pre-wrap; }
             </font>
            </property>
            <property name="styleSheet">
-            <string notr="true">color: #ddd;  
-        border: none; margin: 10px;</string>
+            <string notr="true">color: #ddd;
+background: transparent;
+border: none;
+margin: 10px;</string>
            </property>
            <property name="text">
             <string notr="true">0</string>
@@ -3664,24 +3679,32 @@ border: none;</string>
             </size>
            </property>
            <property name="styleSheet">
-            <string notr="true">QSlider::groove:horizontal#m_ttlSlider {
+            <string notr="true">QSlider#m_ttlSlider::groove:horizontal {
     border: 1px solid orange;
-    border-radius: 5px;
+    border-radius: 6px;
     height: 11px;
-    background: #282d31;
+    background: #191715;
 }
 
-QSlider::handle:horizontal#m_ttlSlider {
+QSlider#m_ttlSlider::handle:horizontal {
     background: #fff;
-    border: 1px solid #ddd;
-    width: 18px;
-    margin: -2px 0;
-    border-radius: 5px;
+    border: none;
+    width: 16px;
+    height: 16px;
+    margin: -4px 0;
+    border-radius: 8px;
 }
 
-QSlider::sub-page:horizontal#m_ttlSlider {
+QSlider#m_ttlSlider::sub-page:horizontal {
     background: orange;
-    border-radius: 5px;
+    border: 1px solid orange;
+    border-radius: 6px;
+}
+
+QSlider#m_ttlSlider::add-page:horizontal {
+    background: #191715;
+    border: 1px solid orange;
+    border-radius: 6px;
 }</string>
            </property>
            <property name="singleStep">
@@ -4745,7 +4768,7 @@ border: none;</string>
             <item>
              <widget class="Line" name="ov_line1">
               <property name="styleSheet">
-               <string notr="true">border-top: 1px solid #444;</string>
+               <string notr="true">border-top: 1px solid #3a3631;</string>
               </property>
               <property name="orientation">
                <enum>Qt::Horizontal</enum>
@@ -5877,7 +5900,7 @@ font-size: 18px;
          <item row="0" column="1" rowspan="2">
           <widget class="Line" name="ov_verticalLine">
            <property name="styleSheet">
-            <string notr="true">border-left: 1px solid #444;</string>
+            <string notr="true">border-left: 1px solid #3a3631;</string>
            </property>
            <property name="orientation">
             <enum>Qt::Vertical</enum>
@@ -5887,7 +5910,7 @@ font-size: 18px;
          <item row="2" column="0" colspan="3">
           <widget class="Line" name="ov_horizontalLine">
            <property name="styleSheet">
-            <string notr="true">border-top: 1px solid #444;</string>
+            <string notr="true">border-top: 1px solid #3a3631;</string>
            </property>
            <property name="orientation">
             <enum>Qt::Horizontal</enum>
@@ -6309,11 +6332,41 @@ font-size: 18px;
                   </font>
                  </property>
                  <property name="styleSheet">
-                  <string notr="true">color: #ddd;
-
-border: 1px solid #444;
-border-radius: 5px; 
-</string>
+                  <string notr="true">QDoubleSpinBox {
+background-color: #2f2c28;
+color: #ddd;
+border: 1px solid #3a3631;
+border-radius: 12px;
+padding-right: 20px;
+}
+QDoubleSpinBox::up-button {
+subcontrol-origin: border;
+subcontrol-position: top right;
+width: 18px;
+margin-right: 2px;
+border: none;
+border-top-right-radius: 11px;
+background: transparent;
+}
+QDoubleSpinBox::down-button {
+subcontrol-origin: border;
+subcontrol-position: bottom right;
+width: 18px;
+margin-right: 2px;
+border: none;
+border-bottom-right-radius: 11px;
+background: transparent;
+}
+QDoubleSpinBox::up-arrow {
+image: url(:/icons/spin-up);
+width: 10px;
+height: 10px;
+}
+QDoubleSpinBox::down-arrow {
+image: url(:/icons/spin-down);
+width: 10px;
+height: 10px;
+}</string>
                  </property>
                  <property name="alignment">
                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -6455,11 +6508,41 @@ border-radius: 5px;
                   </font>
                  </property>
                  <property name="styleSheet">
-                  <string notr="true">color: #ddd;
-
-border: 1px solid #444;
-border-radius: 5px; 
-</string>
+                  <string notr="true">QSpinBox {
+background-color: #2f2c28;
+color: #ddd;
+border: 1px solid #3a3631;
+border-radius: 12px;
+padding-right: 20px;
+}
+QSpinBox::up-button {
+subcontrol-origin: border;
+subcontrol-position: top right;
+width: 18px;
+margin-right: 2px;
+border: none;
+border-top-right-radius: 11px;
+background: transparent;
+}
+QSpinBox::down-button {
+subcontrol-origin: border;
+subcontrol-position: bottom right;
+width: 18px;
+margin-right: 2px;
+border: none;
+border-bottom-right-radius: 11px;
+background: transparent;
+}
+QSpinBox::up-arrow {
+image: url(:/icons/spin-up);
+width: 10px;
+height: 10px;
+}
+QSpinBox::down-arrow {
+image: url(:/icons/spin-down);
+width: 10px;
+height: 10px;
+}</string>
                  </property>
                  <property name="alignment">
                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -6549,8 +6632,8 @@ margin: 0px;</string>
                  <property name="styleSheet">
                   <string notr="true">color: #fff; 
 font-weight: normal; 
-border-radius: 7px;
-background-color: #212429;
+border-radius: 12px;
+background-color: #2f2c28;
 padding: 5px;</string>
                  </property>
                  <property name="title">
@@ -6979,7 +7062,7 @@ padding: 5px;</string>
          <item row="0" column="1">
           <widget class="Line" name="banking_verticalLine">
            <property name="styleSheet">
-            <string notr="true">border-left: 1px solid #444;</string>
+            <string notr="true">border-left: 1px solid #3a3631;</string>
            </property>
            <property name="orientation">
             <enum>Qt::Vertical</enum>
@@ -7011,7 +7094,7 @@ padding: 5px;</string>
         </property>
         <property name="styleSheet">
          <string notr="true">border: 0px; color: #aaa; 
-background-color: #282d31;</string>
+background-color: #191715;</string>
         </property>
         <property name="title">
          <string/>
@@ -7150,7 +7233,7 @@ font-size: 16px;</string>
          </size>
         </property>
         <property name="styleSheet">
-         <string notr="true">border: none; border-bottom: 1px solid #444;</string>
+         <string notr="true">border: none; border-bottom: 1px solid #3a3631;</string>
         </property>
         <property name="title">
          <string/>
@@ -7269,16 +7352,16 @@ font-size: 30px;</string>
             <string notr="true">QPushButton {
 border: none; 
 color: #eee;
-background-color: #444;
-border-radius:7px;
+background-color: #2f2c28;
+border-radius:12px;
 padding: 5px;
 }
 
 QPushButton:hover {
 border: none; 
 color: #eee;
-background-color: #555;
-border-radius:7px;
+background-color: #3a3631;
+border-radius:12px;
 padding: 5px;
 }
 
@@ -7456,7 +7539,7 @@ QToolTip { color: #eeeeee; background-color: #000000; border: 0px; padding: 8px;
          <item alignment="Qt::AlignTop">
           <widget class="QGroupBox" name="groupBox_7">
            <property name="styleSheet">
-            <string notr="true">border-bottom: 1px solid #444;
+            <string notr="true">border-bottom: 1px solid #3a3631;
 </string>
            </property>
            <property name="title">
@@ -7490,8 +7573,9 @@ QToolTip { color: #eeeeee; background-color: #000000; border: 0px; padding: 8px;
                </size>
               </property>
               <property name="styleSheet">
-               <string notr="true">border: 1px solid #444;
-border-radius: 5px;
+               <string notr="true">background-color: #2f2c28;
+border: 1px solid #3a3631;
+border-radius: 12px;
 
 
 color: #aaa;</string>
@@ -7710,7 +7794,7 @@ font-size: 18px;
          <item alignment="Qt::AlignTop">
           <widget class="QGroupBox" name="groupBox_8">
            <property name="styleSheet">
-            <string notr="true">border-bottom: 1px solid #444;
+            <string notr="true">border-bottom: 1px solid #3a3631;
 </string>
            </property>
            <property name="title">
@@ -8035,7 +8119,7 @@ font-size: 18px;
             </sizepolicy>
            </property>
            <property name="styleSheet">
-            <string notr="true">border-bottom: 1px solid #444;
+            <string notr="true">border-bottom: 1px solid #3a3631;
 </string>
            </property>
            <property name="title">
@@ -8337,8 +8421,9 @@ font-size: 18px;
                </size>
               </property>
               <property name="styleSheet">
-               <string notr="true">border: 1px solid #444;
-border-radius: 5px;
+               <string notr="true">background-color: #2f2c28;
+border: 1px solid #3a3631;
+border-radius: 12px;
 
 
 color: #aaa;</string>
@@ -8425,8 +8510,9 @@ padding-left: 5px;
                </size>
               </property>
               <property name="styleSheet">
-               <string notr="true">border: 1px solid #444;
-border-radius: 5px;
+               <string notr="true">background-color: #2f2c28;
+border: 1px solid #3a3631;
+border-radius: 12px;
 
 
 color: #aaa;</string>
@@ -8481,8 +8567,9 @@ color: #aaa;</string>
                </size>
               </property>
               <property name="styleSheet">
-               <string notr="true">border: 1px solid #444;
-border-radius: 5px;
+               <string notr="true">background-color: #2f2c28;
+border: 1px solid #3a3631;
+border-radius: 12px;
 
 
 color: #aaa;</string>
@@ -8821,7 +8908,7 @@ background: transparent;</string>
             </size>
            </property>
            <property name="styleSheet">
-            <string notr="true">border-bottom: 1px solid #444;
+            <string notr="true">border-bottom: 1px solid #3a3631;
 </string>
            </property>
            <property name="title">
@@ -9472,7 +9559,7 @@ border: 0px;
       <item row="5" column="0" colspan="2">
        <widget class="Line" name="horizontalLine">
         <property name="styleSheet">
-         <string notr="true">border-top: 1px solid #444;</string>
+         <string notr="true">border-top: 1px solid #3a3631;</string>
         </property>
         <property name="orientation">
          <enum>Qt::Horizontal</enum>

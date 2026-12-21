@@ -43,9 +43,12 @@
         <!-- Other icons-->
         <file alias="font-size">icons/font-size.png</file>
         <file alias="folder">icons/folder.png</file>
+        <file alias="spin-up">icons/spin-up.png</file>
+        <file alias="spin-down">icons/spin-down.png</file>
     </qresource>
     <qresource prefix="/images">
         <file alias="conceal-logo">images/conceal.png</file>
+        <file alias="conceal-logo-orange">images/conceal-orange.png</file>
         <file alias="splash">images/splash.png</file>
         <file alias="clock">images/clock.gif</file>
         <file alias="lock">images/lock.png</file>

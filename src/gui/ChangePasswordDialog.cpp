@@ -17,6 +17,7 @@ namespace WalletGui {
 
 ChangePasswordDialog::ChangePasswordDialog(QWidget* _parent) : QDialog(_parent), m_ui(new Ui::ChangePasswordDialog) {
   m_ui->setupUi(this);
+  EditableStyle::applyDialogChrome(this);
   int startingFontSize = Settings::instance().getFontSize();
   setStyles(startingFontSize);
   m_ui->m_errorLabel->setText("");

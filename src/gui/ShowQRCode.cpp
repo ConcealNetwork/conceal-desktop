@@ -13,6 +13,7 @@
 
 #include "ShowQRCode.h"
 #include "QRLabel.h"
+#include "EditableStyle.h"
 
 #include "ui_showqrcode.h"
 
@@ -21,6 +22,7 @@ namespace WalletGui {
     ShowQRCode::ShowQRCode(QWidget* _parent) : QDialog(_parent), m_ui(new Ui::ShowQRCode) 
     {
         m_ui->setupUi(this);
+        EditableStyle::applyDialogChrome(this);
         connect(&WalletAdapter::instance(), &WalletAdapter::updateWalletAddressSignal, this, &ShowQRCode::updateWalletAddress);
 
     }

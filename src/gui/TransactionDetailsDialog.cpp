@@ -61,6 +61,10 @@ TransactionDetailsDialog::TransactionDetailsDialog(const QModelIndex& _index, QW
     "</body></html>") {
   m_ui->setupUi(this);
   m_ui->m_detailsBrowser->setOpenExternalLinks(true);
+  EditableStyle::applyRoundedWindow(m_ui->label, "#2f2c28");
+  m_ui->label->setStyleSheet(m_ui->label->styleSheet() +
+                             " QLabel { font-size: 20px; padding: 4px; }");
+  EditableStyle::applyRoundedWindow(m_ui->m_detailsBrowser, "#191715");
 
   QModelIndex transactionIndex = TransactionsModel::instance().index(_index.data(TransactionsModel::ROLE_ROW).toInt(),
     _index.data(TransactionsModel::ROLE_ROW).toInt());
@@ -132,6 +136,7 @@ TransactionDetailsDialog::TransactionDetailsDialog(const QModelIndex& _index, QW
     arg(messageList.join("<br><br>=========<br><br>")).
     arg(depositInfo));
   setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
+  EditableStyle::applyDialogChrome(this);
   EditableStyle::setStyles(Settings::instance().getFontSize());
 }
 
