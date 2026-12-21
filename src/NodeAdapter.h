@@ -9,6 +9,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 #include <QObject>
 #include <QThread>
 #include <QNetworkAccessManager>

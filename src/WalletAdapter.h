@@ -9,6 +9,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 #include <IWallet.h>
 #include <System/Event.h>
 #include <System/EventLock.h>
