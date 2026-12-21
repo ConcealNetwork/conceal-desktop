@@ -8,6 +8,7 @@
 
 #include "CurrencyAdapter.h"
 #include "DepositModel.h"
+#include "Settings.h"
 #include "TransactionDetailsDialog.h"
 #include "TransactionsModel.h"
 
@@ -34,7 +35,7 @@ bool isTxHash(const QString& hash)
 QString explorerHashHtml(const QString& hash)
 {
   const QString escaped = hash.toHtmlEscaped();
-  if (!isTxHash(hash)) {
+  if (!isTxHash(hash) || Settings::instance().isTestnet()) {
     return escaped;
   }
   return QString("<a href=\"https://explorer.conceal.network/index.html?hash=%1#blockchain_transaction\" "
