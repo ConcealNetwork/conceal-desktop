@@ -179,22 +179,22 @@ jobs:
           lrelease src/languages/*.ts
           make -j2 build-release
 
-          echo "ccx_version=${ccx_version}" >> $GITHUB_OUTPUT
+          echo "ccx_version=${ccx_version}" >> "$GITHUB_OUTPUT"
 
       - name: Create AppImage
         id: appimage
         run: |
           ccx_version="${{steps.build.outputs.ccx_version}}"
-          release_name=ccx-desktop-appimage-dev-"$ccx_version"
-          appimage_name=Conceal_Desktop-dev-"$ccx_version"-x86_64.AppImage
+          release_name="ccx-desktop-appimage-dev-${ccx_version}"
+          appimage_name="Conceal_Desktop-dev-${ccx_version}-x86_64.AppImage"
 
-          mkdir $release_name
+          mkdir "$release_name"
           cd appimage
           ./create-appimage.sh
-          mv Conceal_Desktop*.AppImage ../$release_name/$appimage_name
+          mv Conceal_Desktop*.AppImage "../${release_name}/${appimage_name}"
           cd ..
 
-          echo "release_name=${release_name}" >> $GITHUB_OUTPUT
+          echo "release_name=${release_name}" >> "$GITHUB_OUTPUT"
 
       - name: Upload To GH Artifacts
         uses: actions/upload-artifact@v6
@@ -227,19 +227,19 @@ jobs:
         id: build
         run: |
           ccx_version=${GITHUB_SHA::7}
-          release_name=ccx-desktop-ubuntu-2204-dev-"$ccx_version"
+          release_name="ccx-desktop-ubuntu-2204-dev-${ccx_version}"
 
           lrelease src/languages/*.ts
           make -j2 build-release
-          mkdir $release_name
-          mkdir -p $release_name/icon
-          mv build/release/conceal-desktop $release_name
-          cp conceal-desktop.desktop $release_name
-          cp src/images/conceal.png $release_name/icon
-          cp ubuntu-shortcut-creator.sh $release_name
-          chmod 755 $release_name/ubuntu-shortcut-creator.sh
+          mkdir "$release_name"
+          mkdir -p "$release_name/icon"
+          mv build/release/conceal-desktop "$release_name"
+          cp conceal-desktop.desktop "$release_name"
+          cp src/images/conceal.png "$release_name/icon"
+          cp ubuntu-shortcut-creator.sh "$release_name"
+          chmod 755 "$release_name/ubuntu-shortcut-creator.sh"
 
-          echo "release_name=${release_name}" >> $GITHUB_OUTPUT
+          echo "release_name=${release_name}" >> "$GITHUB_OUTPUT"
 
       - name: Upload To GH Artifacts
         uses: actions/upload-artifact@v6
@@ -272,19 +272,19 @@ jobs:
         id: build
         run: |
           ccx_version=${GITHUB_SHA::7}
-          release_name=ccx-desktop-ubuntu-2404-dev-"$ccx_version"
+          release_name="ccx-desktop-ubuntu-2404-dev-${ccx_version}"
 
           lrelease src/languages/*.ts
           make -j2 build-release
-          mkdir $release_name
-          mkdir -p $release_name/icon
-          mv build/release/conceal-desktop $release_name
-          cp conceal-desktop.desktop $release_name
-          cp src/images/conceal.png $release_name/icon
-          cp ubuntu-shortcut-creator.sh $release_name
-          chmod 755 $release_name/ubuntu-shortcut-creator.sh
+          mkdir "$release_name"
+          mkdir -p "$release_name/icon"
+          mv build/release/conceal-desktop "$release_name"
+          cp conceal-desktop.desktop "$release_name"
+          cp src/images/conceal.png "$release_name/icon"
+          cp ubuntu-shortcut-creator.sh "$release_name"
+          chmod 755 "$release_name/ubuntu-shortcut-creator.sh"
 
-          echo "release_name=${release_name}" >> $GITHUB_OUTPUT
+          echo "release_name=${release_name}" >> "$GITHUB_OUTPUT"
 
       - name: Upload To GH Artifacts
         uses: actions/upload-artifact@v6
@@ -295,17 +295,49 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   build-macos:
-    name: macOS
-    runs-on: macos-15-intel
+    name: macOS (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15-intel
+            label: Intel
+            arch: intel
+            # Qt 5.15 requires macOS 10.13 or later
+            macos_min: "10.13"
+          # Apple Silicon; arm64 binaries require macOS 11 or later
+          - os: macos-15
+            label: Apple Silicon
+            arch: arm64
+            macos_min: "11.0"
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v5
 
+      # Official Qt 5.15.2 macOS binaries are x86_64 only
+      - name: Install Qt
+        if: matrix.arch == 'intel'
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "5.15.2"
+          host: "mac"
+          target: "desktop"
+          arch: "clang_64"
+          modules: "qtcharts"
+
       - name: Install dependencies
+        env:
+          ARCH: ${{ matrix.arch }}
         run: |
           brew untap aws/tap || true
-          brew install boost qt@5
+          brew install boost
+          # Homebrew qt@5 is deprecated and will be disabled on 2027-05-19
+          if [[ "$ARCH" == "arm64" ]]; then
+            brew install qt@5
+            echo "$(brew --prefix qt@5)/bin" >> "$GITHUB_PATH"
+          fi
 
       - name: Clone conceal-core
         run: |
@@ -315,26 +347,33 @@ jobs:
 
       - name: Build
         id: build
+        env:
+          ARCH: ${{ matrix.arch }}
+          MACOS_MIN: ${{ matrix.macos_min }}
         run: |
-          export PATH="/usr/local/opt/qt@5/bin:$PATH"
           build_folder="build/release"
           ccx_version=${GITHUB_SHA::7}
-          release_name="ccx-desktop-macOS-intel-dev-$ccx_version"
+          release_name="ccx-desktop-macOS-${ARCH}-dev-$ccx_version"
           app_name="conceal-desktop.app"
 
           lrelease src/languages/*.ts
           mkdir -p "$build_folder"
           cd "$build_folder"
-          cmake ../.. -DCMAKE_BUILD_TYPE=Release -DBOOST_ROOT="$(brew --prefix boost)"
-          make -j3 
+          cmake ../.. -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET="${MACOS_MIN}" -DBOOST_ROOT="$(brew --prefix boost)"
+          make -j3
           macdeployqt "$app_name"
-          cpack
+          # macdeployqt rewrites binaries; arm64 refuses to run code without a valid signature
+          codesign --force --deep --sign - "$app_name"
+          codesign --verify --deep --strict "$app_name"
+          # cpack strips files after signing, which breaks the signature
+          hdiutil create -volname "Conceal Desktop" -srcfolder "$app_name" -ov -format UDZO "$release_name".dmg
           mkdir "$release_name"
-          mv *.dmg "$release_name".dmg
           mv "$release_name".dmg "$release_name"
 
-          echo "release_name=${release_name}" >> $GITHUB_OUTPUT
-          echo "artifact_path=${build_folder}/${release_name}" >> $GITHUB_OUTPUT
+          {
+            echo "release_name=${release_name}"
+            echo "artifact_path=${build_folder}/${release_name}"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Upload To GH Artifacts
         uses: actions/upload-artifact@v6
