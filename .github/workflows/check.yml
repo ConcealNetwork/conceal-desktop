@@ -16,6 +16,7 @@ jobs:
       contents: write
     env:
       BOOST_ROOT: C:/local/boost_1_83_0
+      OPENSSL_DIR: C:/local/openssl-1.1.1w-x64
     steps:
       - uses: actions/checkout@v5
 
@@ -36,6 +37,19 @@ jobs:
           $Url = "https://archives.boost.io/release/1.83.0/binaries/boost_1_83_0-msvc-14.3-64.exe"
           (New-Object System.Net.WebClient).DownloadFile($Url, "$env:TEMP\boost.exe")
           Start-Process -Wait -FilePath "$env:TEMP\boost.exe" "/SILENT","/SP-","/SUPPRESSMSGBOXES","/DIR=${env:BOOST_ROOT}"
+
+      - name: Restore OpenSSL 1.1.1w
+        uses: actions/cache@v5
+        id: restore-openssl
+        with:
+          path: ${{ env.OPENSSL_DIR }}
+          key: openssl-1.1.1w-win2022-msvc2022-x64-cf3098950cb4d853ad95c0841f1f9c6d3dc102dccfcacd521d93925208b76ac8-v1
+
+      - name: Build OpenSSL 1.1.1w
+        if: steps.restore-openssl.outputs.cache-hit != 'true'
+        shell: powershell
+        run: |
+          .\.github\openssl-win64.ps1 -OutDir "${env:OPENSSL_DIR}"
 
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
@@ -107,8 +121,14 @@ jobs:
           cd "$build_folder/$release_folder"
           mkdir "Final"
 
-          cp "..\..\installer\windows\openssl\libssl-1_1-x64.dll" "Final\libssl-1_1-x64.dll"
-          cp "..\..\installer\windows\openssl\libcrypto-1_1-x64.dll" "Final\libcrypto-1_1-x64.dll"
+          foreach ($dll in @("libssl-1_1-x64.dll", "libcrypto-1_1-x64.dll")) {
+            $src = Join-Path $env:OPENSSL_DIR $dll
+            if (!(Test-Path $src)) { throw "Missing CI-built OpenSSL DLL: $src" }
+            Copy-Item $src "Final\$dll"
+            $ver = (Get-Item "Final\$dll").VersionInfo.ProductVersion
+            $sha = (Get-FileHash "Final\$dll" -Algorithm SHA256).Hash.ToLowerInvariant()
+            Write-Host "Packed $dll (ProductVersion=$ver, SHA256=$sha)"
+          }
 
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
           $vc_crt = (Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC143.CRT" | Select-Object -First 1).FullName
