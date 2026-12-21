@@ -49,14 +49,11 @@ endif()
 
 set(BOOST_COMPONENTS filesystem thread date_time chrono regex serialization program_options)
 
-if(APPLE)
-  find_package(Boost 1.55 COMPONENTS system ${BOOST_COMPONENTS})
-  if(NOT Boost_FOUND)
-    message(STATUS "Boost.System library not found; retrying without system component")
-    find_package(Boost 1.55 REQUIRED COMPONENTS ${BOOST_COMPONENTS})
-  endif()
-else()
-  find_package(Boost 1.55 REQUIRED COMPONENTS system ${BOOST_COMPONENTS})
+# Boost 1.89+ no longer ships a compiled Boost.System library.
+find_package(Boost 1.55 COMPONENTS system ${BOOST_COMPONENTS})
+if(NOT Boost_FOUND)
+  message(STATUS "Boost.System library not found; retrying without system component")
+  find_package(Boost 1.55 REQUIRED COMPONENTS ${BOOST_COMPONENTS})
 endif()
 
 if((${Boost_MAJOR_VERSION} EQUAL 1) AND (${Boost_MINOR_VERSION} EQUAL 54))
