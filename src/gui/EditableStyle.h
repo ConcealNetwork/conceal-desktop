@@ -10,6 +10,7 @@
 #include <QFont>
 #include <QLabel>
 #include <QPushButton>
+#include <QWidget>
 
 #include "Settings.h"
 
@@ -49,5 +50,7 @@ namespace WalletGui
     virtual QList<QPushButton *> getButtons();
     virtual QList<QLabel *> getLabels();
     virtual void applyStyles();
+    static void applyDialogChrome(QWidget *dialog);
+    static void applyRoundedWindow(QWidget *widget, const QString &background);
   };
 }  // namespace WalletGui

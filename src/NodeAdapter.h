@@ -9,6 +9,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 #include <QObject>
 #include <QThread>
 #include <QNetworkAccessManager>
@@ -46,6 +48,7 @@ public:
 
   bool init();
   void deinit();
+  InitFailureKind getInitFailureKind() const;
   quint64 getLastKnownBlockHeight() const;
   quint64 getLastLocalBlockHeight() const;
   QDateTime getLastLocalBlockTimestamp() const;
@@ -55,6 +58,7 @@ public:
 
 private:
   Node* m_node;
+  InitFailureKind m_initFailureKind;
   QThread m_inProcessNodeInitializerThread;
   QThread m_rpcNodeInitializerThread;
   InProcessNodeInitializer* m_inProcessNodeInitializer;

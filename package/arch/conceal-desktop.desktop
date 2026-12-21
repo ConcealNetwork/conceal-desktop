@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Conceal Desktop
+Comment=Conceal Network Desktop GUI Wallet
+Exec=conceal-desktop
+Icon=conceal-desktop
+Terminal=false
+Type=Application
+MimeType=x-scheme-handler/concealwallet;
+Categories=Office;Finance;

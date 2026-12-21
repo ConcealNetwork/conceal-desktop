@@ -1,0 +1,378 @@
+name: PPA source packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      core_ref:
+        description: Optional conceal-core branch, tag, or commit (blank = default branch)
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Build shared .orig.tar.gz
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      pkgver: ${{ steps.prep.outputs.pkgver }}
+      revision: ${{ steps.prep.outputs.revision }}
+      commit: ${{ steps.prep.outputs.commit }}
+      core_commit: ${{ steps.prep.outputs.core_commit }}
+      orig_sha256: ${{ steps.prep.outputs.orig_sha256 }}
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Export combined source tarball
+        id: prep
+        shell: bash
+        env:
+          CORE_REF: ${{ inputs.core_ref }}
+        run: |
+          set -euo pipefail
+
+          commit=$(git rev-parse HEAD)
+          [[ "$commit" == "$GITHUB_SHA" ]] || { echo "checkout $commit is not $GITHUB_SHA"; exit 1; }
+
+          # Fail explicitly if the repository acquires submodules.
+          if git ls-files --stage | grep -q '^160000 '; then
+            echo "Source export needs explicit submodule handling."
+            exit 1
+          fi
+
+          pkgver=$(sed -n 's/^set(CN_VERSION \(.*\))$/\1/p' CryptoNoteWallet.cmake)
+          [[ "$pkgver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid CN_VERSION: $pkgver"; exit 1; }
+
+          revision=0
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            if [[ "$GITHUB_REF_NAME" != "$pkgver" && "$GITHUB_REF_NAME" != "v$pkgver" ]]; then
+              echo "Tag $GITHUB_REF_NAME does not match CN_VERSION $pkgver"
+              exit 1
+            fi
+            revision=1
+          fi
+
+          core_dir="$RUNNER_TEMP/conceal-core"
+          git clone --quiet https://github.com/ConcealNetwork/conceal-core.git "$core_dir"
+          if [[ -n "$CORE_REF" ]]; then
+            [[ "$CORE_REF" != -* ]] || { echo "Invalid core_ref"; exit 1; }
+            git -C "$core_dir" checkout --quiet "$CORE_REF"
+          fi
+          core_commit=$(git -C "$core_dir" rev-parse HEAD)
+
+          desktop_epoch=$(git show -s --format=%ct HEAD)
+          core_epoch=$(git -C "$core_dir" show -s --format=%ct HEAD)
+          epoch=$desktop_epoch
+          if (( core_epoch > epoch )); then
+            epoch=$core_epoch
+          fi
+
+          work="$RUNNER_TEMP/orig"
+          src="$work/conceal-desktop-$pkgver"
+          mkdir -p "$src"
+
+          # Export tracked sources without .git metadata or local files.
+          git archive HEAD | tar -x -C "$src"
+          rm -rf "$src/cryptonote"
+          mkdir -p "$src/cryptonote"
+          git -C "$core_dir" archive HEAD | tar -x -C "$src/cryptonote"
+
+          # Strip prebuilt .qm binaries so /usr/lib/qt5/bin/lrelease rebuilds them
+          # cleanly from .ts during binary builds without dirtying 3.0 (quilt).
+          rm -f "$src"/src/languages/*.qm "$src"/src/languages/qt/*.qm
+
+          mkdir -p orig-dist
+          orig="orig-dist/conceal-desktop_${pkgver}.orig.tar.gz"
+          tar --sort=name --mtime="@$epoch" \
+            --owner=0 --group=0 --numeric-owner \
+            -C "$work" -cf - "conceal-desktop-$pkgver" |
+            gzip -n > "$orig"
+
+          orig_sha256=$(sha256sum "$orig" | cut -d' ' -f1)
+          echo "orig_sha256=$orig_sha256"
+
+          {
+            echo "pkgver=$pkgver"
+            echo "revision=$revision"
+            echo "commit=$commit"
+            echo "core_commit=$core_commit"
+            echo "orig_sha256=$orig_sha256"
+          } >> "$GITHUB_OUTPUT"
+
+      # actions/upload-artifact v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ppa-orig-tarball
+          path: orig-dist/
+          retention-days: 1
+          if-no-files-found: error
+
+  source:
+    name: Prepare source (${{ matrix.series }})
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        series: [jammy, noble, resolute]
+    steps:
+      - name: Install source packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev debhelper cmake
+
+      # actions/download-artifact v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ppa-orig-tarball
+          path: orig
+
+      - name: Build unsigned source package
+        id: pkg
+        shell: bash
+        env:
+          SERIES: ${{ matrix.series }}
+          PKGVER: ${{ needs.prepare.outputs.pkgver }}
+          REVISION: ${{ needs.prepare.outputs.revision }}
+          COMMIT: ${{ needs.prepare.outputs.commit }}
+          CORE_COMMIT: ${{ needs.prepare.outputs.core_commit }}
+          ORIG_SHA256: ${{ needs.prepare.outputs.orig_sha256 }}
+        run: |
+          set -euo pipefail
+
+          orig="orig/conceal-desktop_${PKGVER}.orig.tar.gz"
+          actual_sha256=$(sha256sum "$orig" | cut -d' ' -f1)
+          [[ "$actual_sha256" == "$ORIG_SHA256" ]] || { echo "orig tarball checksum mismatch"; exit 1; }
+
+          version="${PKGVER}-${REVISION}~${SERIES}1"
+          work="$RUNNER_TEMP/ppa-source"
+          mkdir -p "$work"
+          cp "$orig" "$work/"
+          tar -xzf "$work/conceal-desktop_${PKGVER}.orig.tar.gz" -C "$work"
+          src="$work/conceal-desktop-${PKGVER}"
+
+          cp -a "$src/package/deb" "$src/debian"
+          rm -f "$src/debian/README.md"
+          chmod 755 "$src/debian/rules"
+          grep -qx '3.0 (quilt)' "$src/debian/source/format"
+
+          sed -i \
+            "1s/^conceal-desktop ([^)]*) [^;]*;/conceal-desktop ($version) $SERIES;/" \
+            "$src/debian/changelog"
+          head -1 "$src/debian/changelog"
+
+          (
+            cd "$src"
+            dpkg-buildpackage -S -d -us -uc -sa
+          )
+
+          dpkg-source --no-check -x \
+            "$work/conceal-desktop_${version}.dsc" \
+            "$RUNNER_TEMP/source-extraction-check"
+
+          mkdir -p dist
+          cp "$work"/conceal-desktop_*.orig.tar.gz dist/
+          cp "$work"/conceal-desktop_*.debian.tar.* dist/
+          cp "$work"/conceal-desktop_*.dsc dist/
+          cp "$work"/conceal-desktop_*_source.changes dist/
+          cp "$work"/conceal-desktop_*_source.buildinfo dist/
+
+          cat > dist/README.txt <<EOF
+          Conceal Desktop unsigned PPA source package
+          Version: $version
+          Ubuntu series: $SERIES
+          Source commit: $COMMIT
+          conceal-core commit: $CORE_COMMIT
+          Orig SHA256: $ORIG_SHA256
+
+          These files are unsigned and have not been uploaded.
+          Revision 0 denotes a preparation/test build.
+          Revision 1 is generated when dispatched against a matching release tag.
+          Send revision 0 test builds only to a separate test PPA so Launchpad
+          does not lock conceal-desktop_${PKGVER}.orig.tar.gz on the release PPA.
+          EOF
+
+          (
+            cd dist
+            sha256sum conceal-desktop_* > SHA256SUMS
+          )
+          cat dist/README.txt dist/SHA256SUMS
+
+      # actions/upload-artifact v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ppa-source-${{ matrix.series }}
+          path: dist/
+          if-no-files-found: error
+
+  verify-build:
+    name: Offline .deb build (${{ matrix.series }})
+    needs: [prepare, source]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - series: jammy
+            image: ubuntu:22.04@sha256:076e7bf82319619f28dd0aa9c02ab34b055ad37100395b4f49a2ffba04fb5e11
+          - series: noble
+            image: ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
+          - series: resolute
+            image: ubuntu:26.04@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c
+    container:
+      image: ${{ matrix.image }}
+    steps:
+      - name: Install build dependencies
+        run: |
+          set -euo pipefail
+          apt-get update
+          # Qt5 and Boost development packages live in universe.
+          if ! apt-cache policy qtbase5-dev | grep -q 'Candidate: [^ (]'; then
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends software-properties-common
+            add-apt-repository -y universe
+            apt-get update
+          fi
+          DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            build-essential dpkg-dev debhelper cmake \
+            qtbase5-dev qttools5-dev-tools libqt5charts5-dev libboost-all-dev \
+            lintian desktop-file-utils
+
+      # actions/download-artifact v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ppa-source-${{ matrix.series }}
+          path: ppa-src
+
+      - name: Extract and build .deb offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd ppa-src && sha256sum -c SHA256SUMS)
+
+          mkdir -p work
+          cp ppa-src/conceal-desktop_*.orig.tar.gz ppa-src/conceal-desktop_*.debian.tar.* ppa-src/conceal-desktop_*.dsc work/
+          dsc=$(cd work && ls conceal-desktop_*.dsc)
+          (cd work && dpkg-source --no-check -x "$dsc" src)
+
+          # Block accidental HTTP/HTTPS fetches during the build.
+          (
+            cd work/src
+            DEB_BUILD_OPTIONS="parallel=2 noddebs" \
+            http_proxy=http://127.0.0.1:9 \
+            https_proxy=http://127.0.0.1:9 \
+            HTTP_PROXY=http://127.0.0.1:9 \
+            HTTPS_PROXY=http://127.0.0.1:9 \
+            dpkg-buildpackage -b -us -uc
+          )
+
+          mkdir -p deb-dist
+          mv work/conceal-desktop_*_amd64.deb deb-dist/
+
+          deb=$(ls deb-dist/conceal-desktop_*_amd64.deb)
+          lintian --fail-on error --info --display-info "$deb"
+          dpkg-deb --info "$deb"
+          contents=$(dpkg-deb --contents "$deb")
+          echo "$contents"
+
+          grep -qE '^-rwxr-xr-x root/root .* \./usr/bin/conceal-desktop$' <<< "$contents" || { echo "usr/bin/conceal-desktop missing or not 755"; exit 1; }
+          grep -q '\./usr/share/applications/conceal-desktop\.desktop$' <<< "$contents" || { echo "desktop entry missing"; exit 1; }
+          grep -q '\./usr/share/pixmaps/conceal-desktop\.png$' <<< "$contents" || { echo "icon missing"; exit 1; }
+          grep -q '\./usr/share/doc/conceal-desktop/copyright$' <<< "$contents" || { echo "copyright missing"; exit 1; }
+
+          desktop-file-validate work/src/debian/conceal-desktop/usr/share/applications/conceal-desktop.desktop
+          ldd work/src/build/conceal-desktop
+
+          # Confirm debian/rules clean leaves no generated .qm binaries behind.
+          (cd work/src && debian/rules clean)
+          if find work/src/src/languages -name '*.qm' | grep -q .; then
+            echo "debian/rules clean left generated .qm files behind"
+            exit 1
+          fi
+
+      # actions/upload-artifact v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ppa-verify-deb-${{ matrix.series }}
+          path: deb-dist/
+          retention-days: 1
+          if-no-files-found: error
+
+  verify-install:
+    name: Clean install & smoke test (${{ matrix.series }})
+    needs: [prepare, verify-build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - series: jammy
+            image: ubuntu:22.04@sha256:076e7bf82319619f28dd0aa9c02ab34b055ad37100395b4f49a2ffba04fb5e11
+          - series: noble
+            image: ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
+          - series: resolute
+            image: ubuntu:26.04@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c
+    container:
+      image: ${{ matrix.image }}
+    steps:
+      # actions/download-artifact v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ppa-verify-deb-${{ matrix.series }}
+          path: deb-dist
+
+      - name: Install, smoke test, and remove
+        shell: bash
+        env:
+          PKGVER: ${{ needs.prepare.outputs.pkgver }}
+        run: |
+          set -euo pipefail
+
+          fail() { echo "FAIL: $*" >&2; exit 1; }
+          has_runtime() {
+            ldconfig -p | grep -q 'libboost_program_options\.so' || return 1
+            ldconfig -p | grep -q 'libQt5Widgets\.so' || return 1
+          }
+
+          ! has_runtime || fail "Boost or Qt5 runtime is already installed"
+          mkdir -p "$HOME/.conceal"
+          echo keep > "$HOME/.conceal/package-test-marker"
+
+          apt-get update
+          deb=$(ls deb-dist/conceal-desktop_*_amd64.deb)
+          DEBIAN_FRONTEND=noninteractive apt-get install -y "./$deb"
+
+          has_runtime || fail "Boost or Qt5 runtime was not installed as a dependency"
+          [[ -f /usr/bin/conceal-desktop && ! -L /usr/bin/conceal-desktop ]] || fail "binary missing"
+          [[ $(stat -c %a /usr/bin/conceal-desktop) == 755 ]] || fail "binary mode is not 755"
+          if ldd /usr/bin/conceal-desktop | grep -q 'not found'; then
+            ldd /usr/bin/conceal-desktop
+            fail "unresolved shared libraries"
+          fi
+          [[ -f /usr/share/applications/conceal-desktop.desktop ]] || fail "desktop entry missing"
+          [[ -f /usr/share/pixmaps/conceal-desktop.png ]] || fail "icon missing"
+          [[ -f /usr/share/doc/conceal-desktop/copyright ]] || fail "copyright missing"
+
+          scratch=$(mktemp -d)
+          out=$(cd "$scratch" && HOME="$scratch" QT_QPA_PLATFORM=offscreen timeout 20 /usr/bin/conceal-desktop --version 2>&1) \
+            || fail "conceal-desktop --version failed or timed out"
+          echo "conceal-desktop: $out"
+          grep -qF "Conceal Desktop $PKGVER" <<< "$out" || fail "--version did not report Conceal Desktop $PKGVER"
+          [[ ! -e "$scratch/.conceal" ]] || fail "--version created ~/.conceal"
+          rm -rf "$scratch"
+
+          DEBIAN_FRONTEND=noninteractive apt-get remove -y conceal-desktop
+          [[ ! -e /usr/bin/conceal-desktop ]] || fail "binary still present after removal"
+          [[ ! -e /usr/share/applications/conceal-desktop.desktop ]] || fail "desktop entry still present after removal"
+          [[ -f "$HOME/.conceal/package-test-marker" ]] || fail "removal deleted ~/.conceal"
+          [[ $(cat "$HOME/.conceal/package-test-marker") == keep ]] || fail "removal modified ~/.conceal"
+          echo "PASS"

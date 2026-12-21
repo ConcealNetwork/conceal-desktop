@@ -21,6 +21,7 @@ namespace WalletGui
       : QDialog(_parent), m_ui(new Ui::ImportGUIKeyDialog)
   {
     m_ui->setupUi(this);
+    EditableStyle::applyDialogChrome(this);
     m_ui->m_pathEdit->setText(Settings::instance().getDefaultWalletPath());
     int startingFontSize = Settings::instance().getFontSize();
     EditableStyle::setStyles(startingFontSize);

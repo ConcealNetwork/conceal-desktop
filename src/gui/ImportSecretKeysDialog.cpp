@@ -24,6 +24,7 @@ namespace WalletGui
       : QDialog(_parent), m_ui(new Ui::ImportSecretKeysDialog)
   {
     m_ui->setupUi(this);
+    EditableStyle::applyDialogChrome(this);
     setModal(true);
     setWindowFlags(Qt::FramelessWindowHint);
     if (_parent != nullptr)

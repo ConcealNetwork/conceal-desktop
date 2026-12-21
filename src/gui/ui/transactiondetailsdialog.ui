@@ -20,7 +20,7 @@
    <string>Transaction Details</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">background-color: #282d31;
+   <string notr="true">background-color: #221f1c;
 border: 0px;
 color: #ddd;
 </string>
@@ -54,8 +54,11 @@ color: #ddd;
      </property>
      <property name="styleSheet">
       <string notr="true">color: #ddd;
-border-right: 0px;
+background-color: #2f2c28;
+border: 1px solid #3a3631;
+border-radius: 12px;
 font-size: 20px;
+padding: 4px;
 </string>
      </property>
      <property name="text">

@@ -443,7 +443,7 @@ Please wait...</source>
     </message>
     <message>
         <location line="+27"/>
-        <source>Conceal Desktop 6.7.8</source>
+        <source>Conceal Desktop 6.8.0</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -960,7 +960,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <location line="+144"/>
-        <source>Web Wallet</source>
+        <source>Next Wallet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

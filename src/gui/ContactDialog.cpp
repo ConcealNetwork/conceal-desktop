@@ -19,6 +19,7 @@ namespace WalletGui
   ContactDialog::ContactDialog(QWidget *_parent) : QDialog(_parent), m_ui(new Ui::ContactDialog)
   {
     m_ui->setupUi(this);
+    EditableStyle::applyDialogChrome(this);
     setModal(true);
     setWindowFlags(Qt::FramelessWindowHint);
     setTitle(tr("New Contact"));

@@ -8,12 +8,42 @@
 
 #include "CurrencyAdapter.h"
 #include "DepositModel.h"
+#include "Settings.h"
 #include "TransactionDetailsDialog.h"
 #include "TransactionsModel.h"
 
 #include "ui_transactiondetailsdialog.h"
 
 namespace WalletGui {
+
+namespace {
+
+bool isTxHash(const QString& hash)
+{
+  if (hash.size() != 64) {
+    return false;
+  }
+  for (const QChar c : hash) {
+    const QChar lower = c.toLower();
+    if (!c.isDigit() && (lower < QLatin1Char('a') || lower > QLatin1Char('f'))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+QString explorerHashHtml(const QString& hash)
+{
+  const QString escaped = hash.toHtmlEscaped();
+  if (!isTxHash(hash) || Settings::instance().isTestnet()) {
+    return escaped;
+  }
+  return QString("<a href=\"https://explorer.conceal.network/index.html?hash=%1#blockchain_transaction\" "
+                 "style=\"color:#6cb6ff;\">%2</a>")
+      .arg(hash, escaped);
+}
+
+}
 
 TransactionDetailsDialog::TransactionDetailsDialog(const QModelIndex& _index, QWidget* _parent) : QDialog(_parent),
   m_ui(new Ui::TransactionDetailsDialog), m_detailsTemplate(
@@ -31,6 +61,11 @@ TransactionDetailsDialog::TransactionDetailsDialog(const QModelIndex& _index, QW
     "<span><br>%12<br>\n"
     "</body></html>") {
   m_ui->setupUi(this);
+  m_ui->m_detailsBrowser->setOpenExternalLinks(true);
+  EditableStyle::applyRoundedWindow(m_ui->label, "#2f2c28");
+  m_ui->label->setStyleSheet(m_ui->label->styleSheet() +
+                             " QLabel { font-size: 20px; padding: 4px; }");
+  EditableStyle::applyRoundedWindow(m_ui->m_detailsBrowser, "#191715");
 
   QModelIndex transactionIndex = TransactionsModel::instance().index(_index.data(TransactionsModel::ROLE_ROW).toInt(),
     _index.data(TransactionsModel::ROLE_ROW).toInt());
@@ -97,11 +132,12 @@ TransactionDetailsDialog::TransactionDetailsDialog(const QModelIndex& _index, QW
     arg(amountText).
     arg(feeText).
     arg(transactionIndex.sibling(transactionIndex.row(), TransactionsModel::COLUMN_PAYMENT_ID).data().toString()).
-    arg(transactionIndex.sibling(transactionIndex.row(), TransactionsModel::COLUMN_HASH).data().toString()).
+    arg(explorerHashHtml(transactionIndex.sibling(transactionIndex.row(), TransactionsModel::COLUMN_HASH).data().toString())).
     arg(transactionIndex.sibling(transactionIndex.row(), TransactionsModel::COLUMN_SECRETKEY).data().toString()).    
     arg(messageList.join("<br><br>=========<br><br>")).
     arg(depositInfo));
   setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
+  EditableStyle::applyDialogChrome(this);
   EditableStyle::setStyles(Settings::instance().getFontSize());
 }
 

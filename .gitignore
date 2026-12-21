@@ -8,8 +8,6 @@
 *.so
 *.so.*
 *.dll
-!installer/windows/openssl/libssl-1_1-x64.dll
-!installer/windows/openssl/libcrypto-1_1-x64.dll
 *.dylib
 
 # Qt-es
@@ -72,3 +70,17 @@ CMakeLists.txt
 *.autosave
 qt_path.ini
 cmake-build*
+
+# repo-kit py-indexer
+.repo-kit
+security/
+
+# AI
+.cursor/
+docs/
+
+# Local env and Debian packaging outputs
+.env
+/debian/
+/dist/
+

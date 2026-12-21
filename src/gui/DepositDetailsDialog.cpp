@@ -35,6 +35,10 @@ DepositDetailsDialog::DepositDetailsDialog(const QModelIndex &_index, QWidget* _
   "<span style=\" font-weight:600;\">Spending time: </span>%14</p><br>\n"
   "</body></html>") {
   m_ui->setupUi(this);
+  EditableStyle::applyRoundedWindow(m_ui->label, "#2f2c28");
+  m_ui->label->setStyleSheet(m_ui->label->styleSheet() +
+                             " QLabel { font-size: 20px; padding: 4px; }");
+  EditableStyle::applyRoundedWindow(m_ui->m_detailsBrowser, "#191715");
 
   const int depositRow = (_index.model() == &DepositModel::instance())
                              ? _index.row()
@@ -64,6 +68,7 @@ DepositDetailsDialog::DepositDetailsDialog(const QModelIndex &_index, QWidget* _
     arg(depositIndex.sibling(depositIndex.row(), DepositModel::COLUMN_SPENDING_TIME).data().toString());
   m_ui->m_detailsBrowser->setHtml(depositInfo);
   setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
+  EditableStyle::applyDialogChrome(this);
   EditableStyle::setStyles(Settings::instance().getFontSize());
 }
 

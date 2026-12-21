@@ -20,6 +20,7 @@ namespace WalletGui
   {
     this->parent = parent;
     m_ui->setupUi(this);
+    setAttribute(Qt::WA_TranslucentBackground, true);
     Settings& settings = Settings::instance();
     setStyles(settings.getFontSize());
     hide();

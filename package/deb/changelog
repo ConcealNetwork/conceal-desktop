@@ -1,0 +1,7 @@
+conceal-desktop (6.8.0-1) unstable; urgency=medium
+
+  * Conceal Desktop GUI wallet package.
+    The PPA source workflow replaces the version and distribution above with
+    <version>-<0 or 1>~<codename>1 (jammy, noble, resolute).
+
+ -- Conceal Network <ccx@conceal.network>  Mon, 21 Dec 2026 14:30:00 +0000

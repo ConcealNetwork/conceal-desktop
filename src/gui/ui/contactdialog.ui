@@ -15,7 +15,7 @@
   </property>
   <property name="styleSheet">
    <string notr="true">color: #ddd;
-background-color: #282d31;
+background-color: #221f1c;
 border: 0px;</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
@@ -137,7 +137,8 @@ font-weight: bold;</string>
          </size>
         </property>
         <property name="styleSheet">
-         <string notr="true">padding: 3px; border: 1px solid #555; border-radius: 5px;   color: #aaa;</string>
+         <string notr="true">background-color: #2f2c28;
+padding: 3px; border: 1px solid #3a3631; border-radius: 12px;   color: #aaa;</string>
         </property>
         <property name="echoMode">
          <enum>QLineEdit::Normal</enum>
@@ -189,7 +190,8 @@ font-weight: bold;</string>
          </size>
         </property>
         <property name="styleSheet">
-         <string notr="true">padding: 3px; border: 1px solid #555; border-radius: 5px;   color: #aaa;</string>
+         <string notr="true">background-color: #2f2c28;
+padding: 3px; border: 1px solid #3a3631; border-radius: 12px;   color: #aaa;</string>
         </property>
         <property name="echoMode">
          <enum>QLineEdit::Normal</enum>
@@ -241,7 +243,8 @@ font-weight: bold;</string>
          </size>
         </property>
         <property name="styleSheet">
-         <string notr="true">padding: 3px; border: 1px solid #555; border-radius: 5px;   color: #aaa;</string>
+         <string notr="true">background-color: #2f2c28;
+padding: 3px; border: 1px solid #3a3631; border-radius: 12px;   color: #aaa;</string>
         </property>
         <property name="echoMode">
          <enum>QLineEdit::Normal</enum>
@@ -314,7 +317,7 @@ font-weight: bold;</string>
     color: #fff;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }
 
@@ -323,7 +326,7 @@ QPushButton:hover
     color: orange;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }</string>
           </property>
@@ -365,7 +368,7 @@ QPushButton:hover
     color: #fff;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }
 
@@ -374,7 +377,7 @@ QPushButton:hover
     color: orange;
     border: 1px solid orange;
     font-size: 12px;
-    border-radius: 5px;
+    border-radius: 12px;
     
 }</string>
           </property>
