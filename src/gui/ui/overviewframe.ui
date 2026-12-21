@@ -542,7 +542,7 @@ color: orange;
          <property name="bottomMargin">
           <number>12</number>
          </property>
-         <item>
+         <item alignment="Qt::AlignHCenter">
           <widget class="QLabel" name="label_42">
            <property name="minimumSize">
             <size>
