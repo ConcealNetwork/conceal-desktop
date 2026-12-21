@@ -7,17 +7,50 @@ on:
 
 jobs:
   build-macos:
-    name: macOS
-    runs-on: macos-15-intel
+    name: macOS (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Intel keeps the original asset name so existing links keep working
+          - os: macos-15-intel
+            label: Intel
+            arch: intel
+            # Qt 5.15 requires macOS 10.13 or later
+            macos_min: "10.13"
+          # Apple Silicon; arm64 binaries require macOS 11 or later
+          - os: macos-15
+            label: Apple Silicon
+            arch: arm64
+            macos_min: "11.0"
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v5
 
+      # Official Qt 5.15.2 macOS binaries are x86_64 only
+      - name: Install Qt
+        if: matrix.arch == 'intel'
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "5.15.2"
+          host: "mac"
+          target: "desktop"
+          arch: "clang_64"
+          modules: "qtcharts"
+
       - name: Install dependencies
+        env:
+          ARCH: ${{ matrix.arch }}
         run: |
           brew untap aws/tap || true
-          brew install boost qt@5
+          brew install boost
+          # Homebrew qt@5 is deprecated and will be disabled on 2027-05-19
+          if [[ "$ARCH" == "arm64" ]]; then
+            brew install qt@5
+            echo "$(brew --prefix qt@5)/bin" >> "$GITHUB_PATH"
+          fi
 
       - name: Clone conceal-core
         run: |
@@ -26,29 +59,35 @@ jobs:
 
       - name: Build
         id: build
+        env:
+          ARCH: ${{ matrix.arch }}
+          MACOS_MIN: ${{ matrix.macos_min }}
         run: |
-          export PATH="/usr/local/opt/qt@5/bin:$PATH"
           build_folder="build/release"
-          ccx_version=$(echo ${{ github.ref }} | sed 's|refs/tags/||')
-          release_name="ccx-desktop-macOS-intel-$ccx_version"
+          ccx_version="${GITHUB_REF#refs/tags/}"
+          release_name="ccx-desktop-macOS-${ARCH}-$ccx_version"
           app_name="conceal-desktop.app"
 
           lrelease src/languages/*.ts
           mkdir -p "$build_folder"
           cd "$build_folder"
-          cmake ../.. -DCMAKE_BUILD_TYPE=Release -DBOOST_ROOT="$(brew --prefix boost)"
-          make -j3 
+          cmake ../.. -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET="${MACOS_MIN}" -DBOOST_ROOT="$(brew --prefix boost)"
+          make -j3
           macdeployqt "$app_name"
-          cpack
-          mkdir "$release_name"
-          mv *.dmg "$release_name".dmg
+          # macdeployqt rewrites binaries; arm64 refuses to run code without a valid signature
+          codesign --force --deep --sign - "$app_name"
+          codesign --verify --deep --strict "$app_name"
+          # cpack strips files after signing, which breaks the signature
+          hdiutil create -volname "Conceal Desktop" -srcfolder "$app_name" -ov -format UDZO "$release_name".dmg
           zip "$release_name".zip "$release_name".dmg
           sha256=$(shasum -a 256 "$release_name".zip | awk '{ print toupper($1) }')
 
-          echo "sha256=${sha256}" >> $GITHUB_OUTPUT
-          echo "release_name=${release_name}.zip" >> $GITHUB_OUTPUT
-          echo "asset_path=${build_folder}/${release_name}.zip" >> $GITHUB_OUTPUT
-          echo "ccx_version=${ccx_version}" >> $GITHUB_OUTPUT
+          {
+            echo "sha256=${sha256}"
+            echo "release_name=${release_name}.zip"
+            echo "asset_path=${build_folder}/${release_name}.zip"
+            echo "ccx_version=${ccx_version}"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Create Release
         uses: softprops/action-gh-release@v3
@@ -56,7 +95,7 @@ jobs:
           files: ${{ steps.build.outputs.asset_path }}
           name: Conceal Desktop v${{ steps.build.outputs.ccx_version }}
           body: |
-            [Download for macOS](../../releases/download/${{ steps.build.outputs.ccx_version }}/${{ steps.build.outputs.release_name }}) **${{ steps.build.outputs.release_name }}**
+            [Download for macOS (${{ matrix.label }})](../../releases/download/${{ steps.build.outputs.ccx_version }}/${{ steps.build.outputs.release_name }}) **${{ steps.build.outputs.release_name }}**
             `SHA256 : ${{ steps.build.outputs.sha256 }}`
           append_body: true
         env:
