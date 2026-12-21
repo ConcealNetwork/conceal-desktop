@@ -4,7 +4,7 @@
 # _core_commit, and sha256sums for the exact commits it builds.
 
 pkgname=conceal-desktop
-pkgver=6.7.8
+pkgver=6.8.0
 pkgrel=1
 _commit=0000000000000000000000000000000000000000
 _core_commit=0000000000000000000000000000000000000000
