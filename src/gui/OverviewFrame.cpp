@@ -698,6 +698,7 @@ namespace WalletGui
     /* Pull the chart */
     QNetworkAccessManager *nam = new QNetworkAccessManager(this);
     connect(nam, &QNetworkAccessManager::finished, this, &OverviewFrame::downloadFinished);
+    connect(nam, &QNetworkAccessManager::finished, nam, &QObject::deleteLater);
 
     QUrl url;
     QString link;
@@ -769,6 +770,13 @@ namespace WalletGui
   /* Download is done, set the chart as the pixmap */
   void OverviewFrame::downloadFinished(QNetworkReply *reply)
   {
+    reply->deleteLater();
+    if (reply->error() != QNetworkReply::NoError)
+    {
+      m_ui->m_dataSource->setText(tr("Price chart unavailable: %1").arg(reply->errorString()));
+      return;
+    }
+
 #ifdef HAVE_CHART
     QJsonDocument document = QJsonDocument::fromJson(reply->readAll());
 
