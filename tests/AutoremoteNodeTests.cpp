@@ -14,7 +14,7 @@ class AutoremoteNodeTests : public QObject
   Q_OBJECT
 
 private Q_SLOTS:
-  void parsesPoolReply()
+  void parsesPoolReply() const
   {
     QCOMPARE(parsePoolRandomUrl("{\"success\":true,\"url\":\"explorer.conceal.network:16000\"}"),
              QString("explorer.conceal.network:16000"));
@@ -22,7 +22,7 @@ private Q_SLOTS:
              QString("116.203.223.188:16000"));
   }
 
-  void rejectsUnusablePoolReply()
+  void rejectsUnusablePoolReply() const
   {
     QVERIFY(parsePoolRandomUrl("").isEmpty());
     QVERIFY(parsePoolRandomUrl("not json").isEmpty());
@@ -37,7 +37,7 @@ private Q_SLOTS:
     QVERIFY(parsePoolRandomUrl("{\"success\":true,\"url\":\"node.example:16000/path\"}").isEmpty());
   }
 
-  void validatesNodeAddress()
+  void validatesNodeAddress() const
   {
     QVERIFY(isValidNodeAddress("node.example:16000"));
     QVERIFY(isValidNodeAddress("http://node.example:16000"));
@@ -49,20 +49,23 @@ private Q_SLOTS:
     QVERIFY(!isValidNodeAddress("node.example:16000?x=1"));
   }
 
-  void poolNodeWinsOverSavedLeftover()
+  void poolNodeWinsOverSavedLeftover() const
   {
     QCOMPARE(chooseAutoremoteNode("116.203.223.188:16000", "83.108.237.88:16000"),
              QString("116.203.223.188:16000"));
   }
 
-  void savedNodeIsFallbackWhenPoolUnusable()
+  void savedNodeIsFallbackWhenPoolUnusable() const
   {
     QCOMPARE(chooseAutoremoteNode("", "83.108.237.88:16000"), QString("83.108.237.88:16000"));
   }
 
-  void invalidSavedNodeIsNotUsed() { QVERIFY(chooseAutoremoteNode("", "not a node").isEmpty()); }
+  void invalidSavedNodeIsNotUsed() const
+  {
+    QVERIFY(chooseAutoremoteNode("", "not a node").isEmpty());
+  }
 
-  void noUsableNodeGivesEmpty() { QVERIFY(chooseAutoremoteNode("", "").isEmpty()); }
+  void noUsableNodeGivesEmpty() const { QVERIFY(chooseAutoremoteNode("", "").isEmpty()); }
 };
 
 QTEST_GUILESS_MAIN(AutoremoteNodeTests)

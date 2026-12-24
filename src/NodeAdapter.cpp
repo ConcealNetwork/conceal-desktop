@@ -82,7 +82,6 @@ QByteArray fetchPoolRandomReply()
     body = reply->read(POOL_REPLY_MAX_BYTES);
   }
 
-  delete reply;
   return body;
 }
 
