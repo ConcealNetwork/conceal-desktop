@@ -332,6 +332,15 @@ if(Qt5Charts_FOUND)
   target_link_libraries(${PROJECT_NAME} Qt5::Charts)  
 endif(Qt5Charts_FOUND)
 
+option(BUILD_TESTS "Build unit tests" OFF)
+if(BUILD_TESTS)
+  enable_testing()
+  find_package(Qt5Test REQUIRED)
+  add_executable(autoremote-node-tests tests/AutoremoteNodeTests.cpp src/AutoremoteNode.cpp)
+  target_link_libraries(autoremote-node-tests Qt5::Core Qt5::Test)
+  add_test(NAME autoremote-node-tests COMMAND autoremote-node-tests)
+endif()
+
 # Installation
 
 set(CPACK_PACKAGE_NAME ${CN_PROJECT_NAME})

@@ -63,13 +63,12 @@ private:
   QThread m_rpcNodeInitializerThread;
   InProcessNodeInitializer* m_inProcessNodeInitializer;
   RpcNodeInitializer* m_rpcNodeInitializer;
-  void downloadFinished(QNetworkReply *reply);
 
   NodeAdapter();
   ~NodeAdapter() override = default;
 
   bool initInProcessNode();
-  bool initRpcNode();
+  bool initRpcNode(const QString& _node);
   cn::CoreConfig makeCoreConfig() const;
   cn::NetNodeConfig makeNetNodeConfig() const;
 

@@ -10,16 +10,17 @@
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
+#include <QEventLoop>
 #include <QTimer>
 #include <QUrl>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonObject>
+#include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QNetworkRequest>
 #include <QStringList>
 #include <CryptoNoteCore/CoreConfig.h>
 #include <P2p/NetNodeConfig.h>
 #include <Wallet/WalletErrors.h>
+#include "AutoremoteNode.h"
 #include "CurrencyAdapter.h"
 #include "LoggerAdapter.h"
 #include "NodeAdapter.h"
@@ -31,6 +32,11 @@ namespace WalletGui
 namespace
 {
 
+const char POOL_RANDOM_URL[] =
+    "https://explorer.conceal.network/pool/random?hasFeeAddr=true&isReachable=true&isSynced=true";
+const int POOL_REQUEST_TIMEOUT_MS = 15000;
+const qint64 POOL_REPLY_MAX_BYTES = 65536;
+
 std::vector<std::string> convertStringListToVector(const QStringList &list)
 {
   std::vector<std::string> result;
@@ -40,6 +46,44 @@ std::vector<std::string> convertStringListToVector(const QStringList &list)
   }
 
   return result;
+}
+
+/* Blocks the caller in a nested event loop; empty on timeout, network error or non-200 status. */
+QByteArray fetchPoolRandomReply()
+{
+  QNetworkAccessManager nam;
+  const QUrl url(QString::fromLatin1(POOL_RANDOM_URL));
+  QNetworkRequest request(url);
+  QNetworkReply *reply = nam.get(request);
+
+  QEventLoop loop;
+  bool timedOut = false;
+  QTimer timer;
+  timer.setSingleShot(true);
+  QObject::connect(&timer, &QTimer::timeout,
+                   [&timedOut, reply]()
+                   {
+                     timedOut = true;
+                     reply->abort();
+                   });
+  QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+
+  if (!reply->isFinished())
+  {
+    timer.start(POOL_REQUEST_TIMEOUT_MS);
+    loop.exec();
+    timer.stop();
+  }
+
+  QByteArray body;
+  const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+  if (!timedOut && reply->error() == QNetworkReply::NoError && status == 200)
+  {
+    body = reply->read(POOL_REPLY_MAX_BYTES);
+  }
+
+  delete reply;
+  return body;
 }
 
 } // namespace
@@ -232,15 +276,29 @@ bool NodeAdapter::init()
   QString connection = Settings::instance().getConnection();
 
   /* Autoremote is a the remote node conection which retrieves a random for-fee remoten node
-     from the node pool on the explorer. */
+     from the node pool on the explorer. It never falls back to the embedded node. */
   if (connection.compare("autoremote") == 0)
   {
-    /* Pull a random node from the node pool list */
-    auto *nam = new QNetworkAccessManager(this);
-    connect(nam, &QNetworkAccessManager::finished, this, &NodeAdapter::downloadFinished);
-    const QUrl url = QUrl::fromUserInput("https://explorer.conceal.network/pool/random?hasFeeAddr=true&isReachable=true&isSynced=true");
-    QNetworkRequest request(url);
-    nam->get(request);
+    const QString poolNode = parsePoolRandomUrl(fetchPoolRandomReply());
+    const QString node =
+        chooseAutoremoteNode(poolNode, Settings::instance().getCurrentRemoteNode());
+    if (node.isEmpty())
+    {
+      LoggerAdapter::instance().log(
+          "Automatic remote node: no usable node from the pool or settings");
+      m_initFailureKind = InitFailureKind::Other;
+      return false;
+    }
+
+    const QString source = node == poolNode ? "pool" : "saved fallback";
+    LoggerAdapter::instance().log(
+        QString("Automatic remote node: using %1 (%2)").arg(node, source).toStdString());
+    const bool ok = initRpcNode(node);
+    if (ok)
+    {
+      Settings::instance().setCurrentRemoteNode(node);
+    }
+    return ok;
   }
 
   /* If it is not an autoremote its either a local node, or a remote note. By default
@@ -249,10 +307,8 @@ bool NodeAdapter::init()
   {
     return initInProcessNode();
   }
-  else
-  {
-    return initRpcNode();
-  }
+
+  return initRpcNode(Settings::instance().getCurrentRemoteNode());
 }
 
 quint64 NodeAdapter::getLastKnownBlockHeight() const
@@ -290,23 +346,6 @@ void NodeAdapter::lastKnownBlockHeightUpdated(Node &_node, uint64_t _height)
   Q_EMIT lastKnownBlockHeightUpdatedSignal(_height);
 }
 
-/* Get a random for-fee remote node from the explorer
-   remote node pool list and then save as the current remote
-   node in the configuration */
-void NodeAdapter::downloadFinished(QNetworkReply *reply)
-{
-  QByteArray data = reply->readAll();
-  QJsonDocument doc = QJsonDocument::fromJson(data);
-  if (doc.isNull())
-  {
-    return;
-    Settings::instance().setCurrentRemoteNode("");
-  }
-  QJsonObject obj = doc.object();
-  QString address = obj.value("url").toString();
-  Settings::instance().setCurrentRemoteNode(address);
-}
-
 bool NodeAdapter::initInProcessNode()
 {
   Q_ASSERT(m_node == nullptr);
@@ -340,11 +379,11 @@ bool NodeAdapter::initInProcessNode()
   return true;
 }
 
-bool NodeAdapter::initRpcNode()
+bool NodeAdapter::initRpcNode(const QString &_node)
 {
   Q_ASSERT(m_node == nullptr);
   m_rpcNodeInitializerThread.start();
-  QUrl remoteNodeUrl = QUrl::fromUserInput(Settings::instance().getCurrentRemoteNode());
+  QUrl remoteNodeUrl = QUrl::fromUserInput(_node);
   Q_EMIT initRpcNodeSignal(&m_node, &CurrencyAdapter::instance().getCurrency(), this, &LoggerAdapter::instance().getLoggerManager(), remoteNodeUrl.host().toStdString(), remoteNodeUrl.port());
   QEventLoop waitLoop;
   bool initCompleted = false;
