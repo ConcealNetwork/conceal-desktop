@@ -1,4 +1,4 @@
-conceal-desktop (6.8.0-1) unstable; urgency=medium
+conceal-desktop (6.8.1-1) unstable; urgency=medium
 
   * Conceal Desktop GUI wallet package.
     The PPA source workflow replaces the version and distribution above with

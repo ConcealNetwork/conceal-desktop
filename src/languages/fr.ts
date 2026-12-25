@@ -323,7 +323,7 @@ Merci de patienter...</translation>
     </message>
     <message>
         <location filename="../gui/ui/mainpassworddialog.ui" line="298"/>
-        <source>Conceal Desktop 6.8.0</source>
+        <source>Conceal Desktop 6.8.1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
