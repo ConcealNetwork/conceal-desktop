@@ -443,7 +443,7 @@ Please wait...</source>
     </message>
     <message>
         <location line="+27"/>
-        <source>Conceal Desktop 6.8.0</source>
+        <source>Conceal Desktop 6.8.1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
