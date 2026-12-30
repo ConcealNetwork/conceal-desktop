@@ -2,7 +2,7 @@
 
 # Conceal Desktop (GUI Wallet)
 
-Latest Release: v6.8.1
+Latest Release: v6.8.2
 
 Maintained by Conceal Devs.
 
