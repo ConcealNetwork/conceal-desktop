@@ -140,6 +140,7 @@ set(CRYPTONOTE_SOURCES
   cryptonote/src/CryptoNoteCore/Transaction.cpp
   cryptonote/src/CryptoNoteCore/Account.cpp
   cryptonote/src/CryptoNoteCore/Blockchain.cpp
+  cryptonote/src/CryptoNoteCore/SwappedVector.cpp
   cryptonote/src/CryptoNoteCore/Checkpoints.cpp
   cryptonote/src/CryptoNoteCore/CryptoNoteBasicImpl.cpp
   cryptonote/src/CryptoNoteCore/Core.cpp
