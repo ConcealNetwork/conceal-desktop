@@ -435,7 +435,7 @@ Please wait...</source>
     </message>
     <message>
         <location filename="../gui/ui/mainpassworddialog.ui" line="298"/>
-        <source>Conceal Desktop 6.8.1</source>
+        <source>Conceal Desktop 6.8.2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
